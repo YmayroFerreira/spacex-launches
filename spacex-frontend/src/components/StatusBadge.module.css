@@ -1,0 +1,33 @@
+.badge {
+  flex-shrink: 0;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.go {
+  color: #7cc4ff;
+}
+
+.success {
+  color: #5fd68a;
+}
+
+.failure {
+  color: #ff7a7a;
+}
+
+.warning {
+  color: #f5c25b;
+}
+
+.progress {
+  color: #c39bff;
+}
+
+.neutral {
+  color: var(--color-muted);
+}

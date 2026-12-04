@@ -2,14 +2,14 @@
 
 Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../spacex-backend) e mostra:
 
-- o próximo lançamento da SpaceX;
+- o próximo lançamento da SpaceX, em destaque, com contagem regressiva;
 - o último lançamento;
 - os próximos lançamentos (paginado);
 - os lançamentos passados (paginado).
 
-O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente.
+Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**.
 
-> **Estado:** base pronta (dados, paginação, estados de carregando/erro, testes). Em andamento: layout final, teste A/B com PostHog e Hotjar.
+O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente.
 
 ---
 
@@ -23,6 +23,8 @@ npm install
 cp .env.example .env   # ajuste VITE_API_URL se o backend estiver em outro endereço
 npm run dev            # http://localhost:5173
 ```
+
+As duas versões do teste A/B podem ser vistas direto: `http://localhost:5173/?ab=test` (com imagem) e `?ab=control` (sem imagem).
 
 | Comando                              | O que faz                                               |
 | ------------------------------------ | ------------------------------------------------------- |
@@ -43,8 +45,31 @@ npm run dev            # http://localhost:5173
 | `VITE_API_URL`      | `http://localhost:3333`    | endereço do `spacex-backend`                                   |
 | `VITE_POSTHOG_KEY`  | vazio                      | chave pública do projeto no PostHog; vazia = PostHog desligado |
 | `VITE_POSTHOG_HOST` | `https://us.i.posthog.com` | região do PostHog                                              |
+| `VITE_HOTJAR_ID`    | vazio                      | Site ID do Hotjar; vazio = Hotjar desligado                    |
 
 Variáveis `VITE_*` são embutidas no código no momento do build e ficam **públicas** no navegador. Só valores públicos entram aqui.
+
+---
+
+## Teste A/B
+
+|                  |                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| **Hipótese**     | Mostrar a imagem do foguete no destaque aumenta o interesse pelo próximo lançamento.                   |
+| **Feature flag** | `hero-image`, variantes `control` (sem imagem) e `test` (com imagem), 50/50                            |
+| **Métrica**      | evento `launch_details_clicked` (clique em "Ver detalhes"), com `launch_id`, `launch_name` e `section` |
+| **Exposição**    | `$feature_flag_called`, enviado pelo PostHog no momento em que a variante é lida                       |
+
+Cuidados de implementação (`src/analytics/heroVariant.ts`):
+
+- **Sem flicker:** enquanto a variante não chega, o destaque mostra um esqueleto, nunca uma das versões.
+- **Tempo limite de 2 s:** se o PostHog não responder (lento ou bloqueado), mostra o controle e a pessoa não conta como exposta.
+- **Variante congelada:** decidida uma vez, não muda durante a visita.
+- **`hero_variant_shown`:** propriedade anexada a todos os eventos com a variante realmente exibida; também enviada ao Hotjar (`hero_variant_test` / `hero_variant_control`) para filtrar gravações.
+- **`?ab=test|control`:** força a variante para demonstração, sem enviar nada ao PostHog.
+- **Sem chave:** controle imediato; o site funciona normalmente.
+
+Para ativar: criar no PostHog um experimento com a flag `hero-image` e a métrica `launch_details_clicked`, e preencher `VITE_POSTHOG_KEY`.
 
 ---
 
@@ -52,18 +77,21 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 
 ```
 src/
-├── main.tsx                  ponto de entrada: inicia o analytics e monta os providers
+├── main.tsx                  ponto de entrada: inicia o analytics e monta o provider
 ├── App.tsx                   página única com as 4 seções
 ├── config/env.ts             leitura das variáveis VITE_*
 ├── api/
 │   ├── types.ts              contrato com o backend (Launch, PaginatedLaunches...)
 │   └── client.ts             chamadas HTTP ao backend + ApiError
-├── hooks/useLaunches.ts      hooks de dados (React Query) e chaves de cache
-├── analytics/posthog.ts      PostHog: inicialização, flags, eventos (track)
-├── lib/
-│   ├── queryClient.ts        configuração do React Query (cache, novas tentativas)
-│   └── format.ts             datas em português, respeitando a precisão da LL2
-├── components/               LaunchCard, FeaturedLaunch, LaunchListSection, QueryStatus
+├── hooks/
+│   ├── useLaunches.ts        hooks de dados (React Query) e chaves de cache
+│   └── useNow.ts             relógio para a contagem regressiva
+├── analytics/
+│   ├── posthog.ts            PostHog: inicialização, nomes de flags/eventos, track()
+│   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
+│   └── hotjar.ts             Hotjar
+├── lib/                      funções puras: datas, contagem regressiva, status, React Query
+├── components/               NextLaunchHero, LaunchCard, LaunchDetails, StatusBadge, ...
 └── test/                     setup dos testes e dados de exemplo
 ```
 
@@ -74,22 +102,33 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **Vite** (SPA) em vez de Next.js: o desafio pede frontend e backend separados; uma SPA deixa a fronteira clara.
 - **TanStack Query** para dados do servidor: carregando/erro, cache (60 s, alinhado ao `Cache-Control` do backend), novas tentativas só para erros 5xx/rede e paginação sem "piscar" (`keepPreviousData`).
 - **Tipos próprios** (`api/types.ts`) em vez de importar do backend: os projetos não compartilham código; o contrato é a API HTTP.
-- **PostHog atrás de uma fachada** (`analytics/posthog.ts`): componentes usam `track()` e constantes; sem chave configurada, nada é enviado e o site funciona normalmente.
+- **Analytics atrás de uma fachada** (`analytics/`): componentes usam `track()` e constantes; sem chave configurada, nada é enviado e o site funciona normalmente.
+- **Hook próprio para o A/B** em vez de `useFeatureFlagVariantKey`: permite tempo limite, variante congelada e override sem exposição.
 - **CSS Modules**: estilos isolados por componente, sem dependência extra.
-- **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00".
+- **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00", e a contagem regressiva só aparece quando a hora é exata.
+- **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
 
 ---
 
 ## Testes
 
-Vitest + Testing Library + jsdom. Nenhum teste acessa a rede: o `fetch` é substituído por um falso que responde como o backend.
+35 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
-- `api/client.test.ts`: URLs, extração de `data`, mensagens de erro, falha de conexão.
-- `lib/format.test.ts`: formatação por precisão (fuso fixo em UTC para o resultado não depender da máquina).
-- `App.test.tsx`: a página inteira — as 4 seções, troca de página e erro com "Tentar novamente".
+- `App.test.tsx`: a página inteira (as 4 seções, troca de página, erro com "Tentar novamente", destaque com e sem imagem).
+- `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado e `?ab=`.
+- `components/LaunchDetails.test.tsx`: abrir envia `launch_details_clicked` uma vez; fechar não envia.
+- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras.
+
+---
+
+## Acessibilidade
+
+Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, botão "Ver detalhes" com `aria-expanded`/`aria-controls`, textos alternativos, foco visível, `prefers-reduced-motion`, status com texto além da cor e layout responsivo.
 
 ---
 
 ## Limitações conhecidas
 
-- O pacote final tem ~640 kB (~210 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
+- O pacote final tem ~645 kB (~214 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
+- A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s no esqueleto. Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
+- "Ver detalhes" expande no lugar; não há URL própria por lançamento.

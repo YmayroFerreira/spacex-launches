@@ -76,6 +76,32 @@ describe('App', () => {
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/launches/upcoming?page=2'), expect.anything());
   });
 
+  describe('teste A/B do destaque', () => {
+    const withImage = (url: URL) =>
+      url.pathname === '/launches/next'
+        ? jsonResponse({ data: { ...nextLaunch, imageUrl: 'https://example.com/foguete.jpg' } })
+        : backend(url);
+
+    it('controle: sem PostHog configurado, o destaque não tem imagem', async () => {
+      renderApp(withImage);
+      const hero = screen.getByRole('region', { name: 'Próximo lançamento' });
+
+      await within(hero).findByText('Falcon 9 Block 5 | NROL-132');
+      expect(within(hero).queryByRole('img')).not.toBeInTheDocument();
+      expect(within(hero).getByRole('timer')).toHaveTextContent(/^T[-+] /);
+    });
+
+    it('teste: com ?ab=test o destaque mostra a imagem do foguete', async () => {
+      window.history.replaceState(null, '', '/?ab=test');
+      renderApp(withImage);
+      const hero = screen.getByRole('region', { name: 'Próximo lançamento' });
+
+      expect(
+        await within(hero).findByRole('img', { name: 'Imagem do lançamento Falcon 9 Block 5 | NROL-132' }),
+      ).toHaveAttribute('src', 'https://example.com/foguete.jpg');
+    });
+  });
+
   it('mostra a mensagem de erro da API e permite tentar de novo', async () => {
     const user = userEvent.setup();
     let fail = true;

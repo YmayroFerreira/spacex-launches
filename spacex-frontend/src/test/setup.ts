@@ -7,4 +7,8 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.clearAllMocks();
+  vi.useRealTimers();
+  // Testes do A/B mexem na URL (?ab=test); cada teste começa na raiz.
+  window.history.replaceState(null, '', '/');
 });

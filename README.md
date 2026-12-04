@@ -10,7 +10,7 @@ API e frontend que mostram os lançamentos da **SpaceX** a partir da [Launch Lib
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`spacex-backend/`](spacex-backend) | API que consome a LL2, filtra a SpaceX, faz cache e entrega um formato próprio | Node.js, TypeScript, Fastify, Zod, Vitest |
-| [`spacex-frontend/`](spacex-frontend) | Interface que consome a API acima | React, TypeScript, Vite, TanStack Query, PostHog, Vitest |
+| [`spacex-frontend/`](spacex-frontend) | Interface que consome a API acima | React, TypeScript, Vite, TanStack Query, PostHog, Hotjar, Vitest |
 
 Os dois projetos ficam no mesmo repositório, mas são **independentes**: cada um tem o próprio `package.json`, as próprias dependências e o próprio CI, e não compartilham código. A única ligação entre eles é a API HTTP.
 
@@ -42,8 +42,8 @@ Detalhes de cada parte, decisões e limitações estão nos READMEs de [`spacex-
 ## Status
 
 - [x] Backend: 4 rotas, cache, tratamento de erros, limite por IP, testes, CI
-- [x] Frontend: base com as 4 informações, paginação, estados de carregando/erro, testes, CI
-- [ ] Teste A/B com PostHog
-- [ ] Bônus: Hotjar
+- [x] Frontend: as 4 informações, destaque com contagem regressiva, paginação, "Ver detalhes", testes, CI
+- [x] Teste A/B com PostHog (flag `hero-image`, métrica `launch_details_clicked`); ativa ao configurar a chave
+- [x] Bônus: Hotjar (ativa ao configurar o Site ID)
 - [ ] Bônus: deploy
 - [ ] Bônus: compilado dos dados do PostHog e do Hotjar

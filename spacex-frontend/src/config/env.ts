@@ -18,4 +18,16 @@ export const env = {
     key: import.meta.env.VITE_POSTHOG_KEY || undefined,
     host: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
   },
+
+  hotjar: {
+    /** Site ID numérico do Hotjar. Ausente ou inválido → Hotjar desligado. */
+    siteId: parsePositiveInt(import.meta.env.VITE_HOTJAR_ID),
+  },
 } as const;
+
+/** "123" → 123; vazio, "abc", "0" ou "-5" → undefined. */
+export function parsePositiveInt(value: string | undefined): number | undefined {
+  if (!value || !/^\d+$/.test(value.trim())) return undefined;
+  const number = Number(value);
+  return number > 0 ? number : undefined;
+}

@@ -1,18 +1,20 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { PaginatedLaunches } from '../api/types';
 import { LaunchCard } from './LaunchCard';
+import type { LaunchSection } from './LaunchDetails';
 import { QueryStatus } from './QueryStatus';
 import styles from './Section.module.css';
 
 interface LaunchListSectionProps {
   title: string;
+  section: LaunchSection;
   query: UseQueryResult<PaginatedLaunches>;
   page: number;
   onPageChange: (page: number) => void;
 }
 
 /** Seção com uma lista paginada de lançamentos. A página atual fica com o componente pai. */
-export function LaunchListSection({ title, query, page, onPageChange }: LaunchListSectionProps) {
+export function LaunchListSection({ title, section, query, page, onPageChange }: LaunchListSectionProps) {
   const pagination = query.data?.pagination;
 
   return (
@@ -25,7 +27,7 @@ export function LaunchListSection({ title, query, page, onPageChange }: LaunchLi
         <ul className={styles.list} aria-busy={query.isPlaceholderData}>
           {query.data.data.map((launch) => (
             <li key={launch.id}>
-              <LaunchCard launch={launch} />
+              <LaunchCard launch={launch} section={section} />
             </li>
           ))}
         </ul>

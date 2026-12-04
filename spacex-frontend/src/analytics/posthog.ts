@@ -4,7 +4,7 @@ import { env } from '../config/env';
 /**
  * Ponto único de contato com o PostHog.
  * Os componentes usam track() e as constantes abaixo, nunca o posthog direto:
- * trocar de ferramenta de analytics mexeria só neste arquivo.
+ * trocar de ferramenta de analytics mexeria só na pasta analytics/.
  */
 
 /** Nomes das feature flags (definidas no painel do PostHog). */
@@ -15,6 +15,7 @@ export const FEATURE_FLAGS = {
 
 /** Nomes dos eventos enviados ao PostHog. */
 export const EVENTS = {
+  /** Métrica de conversão do teste A/B: alguém abriu os detalhes de um lançamento. */
   launchDetailsClicked: 'launch_details_clicked',
 } as const;
 
@@ -39,10 +40,24 @@ export function initAnalytics(): boolean {
   return true;
 }
 
+/** O PostHog está ligado? (falso sem chave, e nos testes) */
+export function isAnalyticsEnabled(): boolean {
+  return enabled;
+}
+
 /** Envia um evento ao PostHog (ou não faz nada, se ele estiver desativado). */
 export function track(event: EventName, properties?: Record<string, unknown>): void {
   if (!enabled) return;
   posthog.capture(event, properties);
+}
+
+/**
+ * Anexa propriedades a TODOS os eventos seguintes ("super properties").
+ * Usado para gravar a variante que a pessoa realmente viu.
+ */
+export function registerProperties(properties: Record<string, unknown>): void {
+  if (!enabled) return;
+  posthog.register(properties);
 }
 
 export { posthog };
