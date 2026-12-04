@@ -4,10 +4,43 @@
   gap: 1.25rem;
 }
 
+/* Cabeçalho da prévia: título e subtítulo à esquerda, "Ver todos" à direita. */
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
 .header {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+}
+
+/* "Ver todos": pílula contornada, como o "Ver detalhes". */
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 150ms;
+}
+
+.seeAll:hover {
+  background: var(--color-accent-soft);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-muted);
 }
 
 /* Título com um traço laranja à esquerda, no estilo "painel de controle". */
@@ -44,22 +77,10 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  /* 13rem: na largura máxima cabem 5 cards por linha (a prévia vira 1 linha; a página, 2). */
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.pageInfo {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--color-muted);
 }

@@ -1,7 +1,7 @@
 import type { Launch } from '../api/types';
 import { formatDayBadge, formatLaunchDate } from '../lib/format';
 import { groupByMonth } from '../lib/timeline';
-import { LaunchDetailsLink } from './LaunchDetailsLink';
+import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
 import styles from './LaunchTimeline.module.css';
 import { StatusBadge } from './StatusBadge';
 
@@ -9,7 +9,13 @@ import { StatusBadge } from './StatusBadge';
  * Linha do tempo dos próximos lançamentos, agrupada por mês.
  * Cada item tem um "calendário" com o dia (ou "a definir"), os dados principais e o "Ver detalhes".
  */
-export function LaunchTimeline({ launches }: { launches: Launch[] }) {
+interface LaunchTimelineProps {
+  launches: Launch[];
+  /** Onde a linha do tempo está (vai no evento do "Ver detalhes"). */
+  section: LaunchSection;
+}
+
+export function LaunchTimeline({ launches, section }: LaunchTimelineProps) {
   return (
     <ol className={styles.timeline}>
       {groupByMonth(launches).map((group) => (
@@ -18,7 +24,7 @@ export function LaunchTimeline({ launches }: { launches: Launch[] }) {
           <ol className={styles.items}>
             {group.launches.map((launch) => (
               <li key={launch.id}>
-                <TimelineItem launch={launch} />
+                <TimelineItem launch={launch} section={section} />
               </li>
             ))}
           </ol>
@@ -28,7 +34,7 @@ export function LaunchTimeline({ launches }: { launches: Launch[] }) {
   );
 }
 
-function TimelineItem({ launch }: { launch: Launch }) {
+function TimelineItem({ launch, section }: { launch: Launch; section: LaunchSection }) {
   const day = formatDayBadge(launch.date, launch.datePrecision);
 
   return (
@@ -54,7 +60,7 @@ function TimelineItem({ launch }: { launch: Launch }) {
             .filter(Boolean)
             .join(' · ')}
         </p>
-        <LaunchDetailsLink launch={launch} section="upcoming" />
+        <LaunchDetailsLink launch={launch} section={section} />
       </div>
 
       {launch.thumbnailUrl && <img className={styles.thumbnail} src={launch.thumbnailUrl} alt="" loading="lazy" />}

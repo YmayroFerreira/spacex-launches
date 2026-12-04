@@ -1,0 +1,128 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Primeira / Anterior / Próxima / Última: pílulas como os botões do site. */
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  text-decoration: none;
+  transition: border-color 150ms;
+}
+
+.control:hover {
+  border-color: var(--color-accent);
+}
+
+.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.disabled:hover {
+  border-color: var(--color-border);
+}
+
+/* Números das páginas (listas com até 5 páginas). */
+.numbers {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+.number:hover {
+  border-color: var(--color-accent);
+}
+
+/* A página atual: preenchida, para se destacar das outras. */
+.number[aria-current='page'] {
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+  background: var(--color-accent);
+  font-weight: 700;
+}
+
+/* "Página [__] de N [Ir]" (listas com mais de 5 páginas). */
+.goTo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.input {
+  width: 4.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface-solid);
+  font: inherit;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * Telas estreitas: tudo numa linha só.
+ * - os quatro controles ficam só com a seta (o nome acessível continua no aria-label);
+ * - a palavra "Página" some da tela, mas não do leitor de tela (técnica "visually hidden":
+ *   com display: none o <label> deixaria de dar nome ao campo).
+ */
+@media (max-width: 36rem) {
+  .pagination,
+  .goTo {
+    gap: 0.35rem;
+  }
+
+  .text {
+    display: none;
+  }
+
+  .control {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .input {
+    width: 3.25rem;
+  }
+
+  .goToLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

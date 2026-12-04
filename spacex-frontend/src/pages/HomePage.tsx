@@ -1,25 +1,26 @@
 import { useHeroImageVariant } from '../analytics/heroVariant';
 import { FeaturedLaunch } from '../components/FeaturedLaunch';
-import { LaunchListSection } from '../components/LaunchListSection';
+import { LaunchPreviewSection } from '../components/LaunchPreviewSection';
 import { NextLaunchHero } from '../components/NextLaunchHero';
 import { StatsBar } from '../components/StatsBar';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useLatestLaunch, useNextLaunch, usePastLaunches, useUpcomingLaunches } from '../hooks/useLaunches';
-import { usePageParam } from '../hooks/usePageParam';
+import { useLatestLaunch, useLaunchList, useNextLaunch } from '../hooks/useLaunches';
+import { paths } from '../lib/paths';
 import styles from './HomePage.module.css';
 
-/** Página inicial (/): as 4 informações pedidas no desafio. */
+/**
+ * Página inicial (/): as 4 informações pedidas no desafio.
+ * As duas listas aparecem como prévia (os 5 primeiros); a lista completa, paginada,
+ * fica nas páginas "Ver todos" (/proximos e /passados).
+ */
 export function HomePage() {
   useDocumentTitle();
 
-  // Página de cada lista na URL: ?proximos=2&passados=3 (ver usePageParam).
-  const [upcomingPage, setUpcomingPage] = usePageParam('proximos');
-  const [pastPage, setPastPage] = usePageParam('passados');
-
   const nextLaunch = useNextLaunch();
   const latestLaunch = useLatestLaunch();
-  const upcoming = useUpcomingLaunches(upcomingPage);
-  const past = usePastLaunches(pastPage);
+  // Sempre a 1ª página: é a mesma entrada de cache do /launches/next e das páginas "Ver todos".
+  const upcoming = useLaunchList('upcoming', 1);
+  const past = useLaunchList('past', 1);
   const heroVariant = useHeroImageVariant();
 
   return (
@@ -39,23 +40,21 @@ export function HomePage() {
           <FeaturedLaunch title="Último lançamento" section="latest" query={latestLaunch} />
         </div>
 
-        <LaunchListSection
+        <LaunchPreviewSection
           title="Próximos lançamentos"
-          subtitle="Em ordem de data, agrupados por mês."
+          subtitle="Os 5 próximos, em ordem de data."
           section="upcoming"
           layout="timeline"
           query={upcoming}
-          page={upcomingPage}
-          onPageChange={setUpcomingPage}
+          seeAllTo={paths.upcoming}
         />
-        <LaunchListSection
+        <LaunchPreviewSection
           title="Lançamentos passados"
-          subtitle="Do mais recente para o mais antigo."
+          subtitle="Os 5 mais recentes."
           section="past"
           layout="grid"
           query={past}
-          page={pastPage}
-          onPageChange={setPastPage}
+          seeAllTo={paths.past}
         />
       </main>
     </>

@@ -4,16 +4,18 @@ Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../sp
 
 - o próximo lançamento da SpaceX, em destaque, com contagem regressiva em blocos;
 - o último lançamento;
-- os próximos lançamentos, numa linha do tempo agrupada por mês (paginado);
-- os lançamentos passados, numa grade de cards com foto (paginado);
+- os 5 próximos lançamentos, numa linha do tempo agrupada por mês, com **Ver todos** (`/proximos`, paginado);
+- os 5 lançamentos passados mais recentes, em cards com foto, com **Ver todos** (`/passados`, paginado);
 - no topo, o total de próximos e de lançamentos no histórico (do `pagination.total`, sem chamada extra);
 - uma **página de detalhes** por lançamento (`/lancamento/:id`): foto, descrição da missão, ficha técnica e contagem regressiva.
 
-| Endereço                           | Página                                             |
-| ---------------------------------- | -------------------------------------------------- |
-| `/` (ou `/?proximos=2&passados=3`) | página inicial; a página de cada lista fica na URL |
-| `/lancamento/:id`                  | detalhes de um lançamento                          |
-| qualquer outro                     | "Página não encontrada"                            |
+| Endereço             | Página                                   |
+| -------------------- | ---------------------------------------- |
+| `/`                  | página inicial (prévia de 5 por lista)   |
+| `/proximos?pagina=N` | todos os próximos lançamentos, paginados |
+| `/passados?pagina=N` | todos os lançamentos passados, paginados |
+| `/lancamento/:id`    | detalhes de um lançamento                |
+| qualquer outro       | "Página não encontrada"                  |
 
 Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**.
 
@@ -88,14 +90,14 @@ src/
 ├── main.tsx                  ponto de entrada: inicia o analytics, providers e roteador
 ├── router.tsx                rotas: / , /lancamento/:id e "não encontrada"
 ├── App.tsx                   molde comum (Outlet, ScrollRestoration, rodapé)
-├── pages/                    HomePage (as 4 seções), LaunchPage (detalhes), NotFoundPage, ErrorPage
+├── pages/                    HomePage (as 4 seções), LaunchListPage (Ver todos), LaunchPage (detalhes), NotFoundPage, ErrorPage
 ├── config/env.ts             leitura das variáveis VITE_*
 ├── api/
 │   ├── types.ts              contrato com o backend (Launch, PaginatedLaunches...)
 │   └── client.ts             chamadas HTTP ao backend + ApiError
 ├── hooks/
 │   ├── useLaunches.ts        hooks de dados (React Query) e chaves de cache; useLaunch(id) reaproveita as listas
-│   ├── usePageParam.ts       página de cada lista guardada na URL
+│   ├── usePageParam.ts       página da lista guardada na URL (?pagina=N)
 │   ├── useDocumentTitle.ts   título da aba
 │   └── useNow.ts             relógio para a contagem regressiva
 ├── analytics/
@@ -104,7 +106,7 @@ src/
 │   ├── hotjar.ts             Hotjar
 │   └── usePageChangeTracking.ts  avisa o Hotjar das trocas de página
 ├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
-├── components/               NextLaunchHero, LaunchTimeline, LaunchCard, LaunchDetailsLink, StatsBar, ...
+├── components/               NextLaunchHero, LaunchPreviewSection, LaunchList, Pagination, LaunchDetailsLink, ...
 └── test/                     setup dos testes e dados de exemplo
 ```
 
@@ -122,16 +124,19 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
 - **React Router** para a página de detalhes: endereço próprio (compartilhável), `ScrollRestoration` para voltar ao mesmo ponto da lista. A primeira versão expandia os detalhes dentro do card, o que esticava os cards vizinhos.
 - **Página de detalhes sem chamada extra:** o lançamento já carregado numa lista vira o `initialData` da consulta de detalhe; só um link direto chama `GET /launches/:id`.
-- **Página das listas na URL** (`?proximos=2`), e não em `useState`: sobrevive ao "voltar", ao F5 e a um link copiado.
+- **Prévia de 5 na página inicial** cortada no navegador da 1ª página (10, tamanho fixo do backend): zero chamadas a mais, e "Ver todos" abre a 1ª página do cache.
+- **Página da lista na URL** (`/proximos?pagina=3`), e não em `useState`: o link compartilhado, o F5 e o "voltar" mostram exatamente a mesma página. Página inexistente redireciona para a última.
+- **Paginação com links**: primeira, anterior, próxima e última; números até 5 páginas; acima disso, campo "Página [__] de N" para digitar.
 - **`vercel.json`** com _rewrite_ para o `index.html`: sem ele, abrir `/lancamento/...` direto daria 404 na Vercel.
 
 ---
 
 ## Testes
 
-56 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+70 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
-- `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
+- `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
+- `components/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.
 - `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado, `?ab=` e variante lembrada ao voltar à página.
 - `components/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.
 - `hooks/useLaunches.test.ts`: busca de um lançamento no cache das listas.

@@ -4,6 +4,10 @@
  */
 export const paths = {
   home: '/',
+  /** Todos os próximos lançamentos, paginados (?pagina=N). */
+  upcoming: '/proximos',
+  /** Todos os lançamentos passados, paginados (?pagina=N). */
+  past: '/passados',
   /** Padrão da rota (":id" é o parâmetro que a página lê com useParams). */
   launchPattern: 'lancamento/:id',
   /** Endereço da página de um lançamento. encodeURIComponent: o id vai dentro do caminho. */

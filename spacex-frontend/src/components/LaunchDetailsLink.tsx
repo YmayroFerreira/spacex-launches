@@ -4,8 +4,11 @@ import type { Launch } from '../api/types';
 import { paths } from '../lib/paths';
 import styles from './LaunchDetailsLink.module.css';
 
-/** Onde o lançamento estava na página (vai junto no evento, para comparar seções). */
-export type LaunchSection = 'next' | 'latest' | 'upcoming' | 'past';
+/**
+ * Onde o lançamento estava (vai junto no evento, para comparar seções).
+ * 'upcoming'/'past' = prévia na página inicial; 'upcoming_page'/'past_page' = páginas "Ver todos".
+ */
+export type LaunchSection = 'next' | 'latest' | 'upcoming' | 'past' | 'upcoming_page' | 'past_page';
 
 interface LaunchDetailsLinkProps {
   launch: Launch;

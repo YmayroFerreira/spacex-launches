@@ -37,16 +37,28 @@ function backend(url: URL): Response {
       return jsonResponse({ data: nextLaunch });
     case '/launches/latest':
       return jsonResponse({ data: latestLaunch });
-    case '/launches/upcoming':
+    case '/launches/upcoming': {
+      // 3 páginas (25 no total). Páginas existentes têm 7 itens, "Upcoming p<página> #<n>";
+      // além da última, a lista vem vazia, como no backend de verdade.
+      const pageNumber = Number(url.searchParams.get('page'));
+      const items =
+        pageNumber <= 3
+          ? Array.from({ length: 7 }, (_, index) => ({
+              ...nextLaunch,
+              id: `up-${pageNumber}-${index + 1}`,
+              name: `Upcoming p${pageNumber} #${index + 1}`,
+            }))
+          : [];
       return jsonResponse(
-        page([{ ...nextLaunch, name: `Upcoming página ${url.searchParams.get('page')}` }], {
-          page: Number(url.searchParams.get('page')),
+        page(items, {
+          page: pageNumber,
           totalPages: 3,
           total: 25,
-          hasNextPage: true,
-          hasPreviousPage: url.searchParams.get('page') !== '1',
+          hasNextPage: pageNumber < 3,
+          hasPreviousPage: pageNumber > 1,
         }),
       );
+    }
     case '/launches/past':
       return jsonResponse(page([latestLaunch]));
     case '/launches/latest-1':
@@ -76,7 +88,7 @@ describe('página inicial', () => {
 
     expect(await within(next).findByText('Falcon 9 Block 5 | NROL-132')).toBeInTheDocument();
     expect(await within(latest).findByText('Falcon 9 Block 5 | CHORUS')).toBeInTheDocument();
-    expect(await screen.findByText('Upcoming página 1')).toBeInTheDocument();
+    expect(await screen.findByText('Upcoming p1 #1')).toBeInTheDocument();
     // números do topo: vêm do pagination.total das listas, sem chamada extra
     expect(screen.getByText('Próximos lançamentos', { selector: 'dt' }).nextElementSibling).toHaveTextContent('25');
     expect(
@@ -86,25 +98,18 @@ describe('página inicial', () => {
     ).toBeInTheDocument();
   });
 
-  it('troca de página nos próximos lançamentos e guarda a página na URL', async () => {
-    const user = userEvent.setup();
-    const { fetchMock, router } = renderApp(backend);
+  it('mostra só os 5 primeiros de cada lista, com o link "Ver todos"', async () => {
+    renderApp(backend);
     const upcoming = screen.getByRole('region', { name: 'Próximos lançamentos' });
 
-    await within(upcoming).findByText('Upcoming página 1');
-    await user.click(within(upcoming).getByRole('button', { name: 'Próxima' }));
+    await within(upcoming).findByText('Upcoming p1 #1');
 
-    expect(await within(upcoming).findByText('Upcoming página 2')).toBeInTheDocument();
-    expect(within(upcoming).getByText('Página 2 de 3')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/launches/upcoming?page=2'), expect.anything());
-    expect(router.state.location.search).toBe('?proximos=2');
-  });
-
-  it('abre na página das listas que está na URL', async () => {
-    renderApp(backend, '/?proximos=3');
-    const upcoming = screen.getByRole('region', { name: 'Próximos lançamentos' });
-
-    expect(await within(upcoming).findByText('Upcoming página 3')).toBeInTheDocument();
+    // A API devolve 7 (a página de 10 do backend); a prévia corta nos 5 primeiros.
+    expect(within(upcoming).getAllByRole('article')).toHaveLength(5);
+    expect(within(upcoming).queryByText('Upcoming p1 #6')).not.toBeInTheDocument();
+    const seeAll = within(upcoming).getByRole('link', { name: 'Ver todos os próximos lançamentos' });
+    expect(seeAll).toHaveAttribute('href', '/proximos');
+    expect(seeAll).toHaveTextContent('Ver todos (25)');
   });
 
   describe('teste A/B do destaque', () => {
@@ -151,6 +156,59 @@ describe('página inicial', () => {
     await user.click(within(next).getByRole('button', { name: 'Tentar novamente' }));
 
     expect(await within(next).findByText('Falcon 9 Block 5 | NROL-132')).toBeInTheDocument();
+  });
+});
+
+describe('páginas "Ver todos"', () => {
+  it('"Ver todos" abre a lista completa; a 1ª página vem do cache, sem nova chamada', async () => {
+    const user = userEvent.setup();
+    const { fetchMock, router } = renderApp(backend);
+    const upcoming = screen.getByRole('region', { name: 'Próximos lançamentos' });
+    await within(upcoming).findByText('Upcoming p1 #1');
+
+    await user.click(within(upcoming).getByRole('link', { name: 'Ver todos os próximos lançamentos' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Próximos lançamentos' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/proximos');
+    expect(screen.getAllByRole('article')).toHaveLength(7); // a página inteira, não só 5
+    expect(callsTo(fetchMock, '/launches/upcoming')).toBe(1); // a mesma busca da página inicial
+  });
+
+  it('link compartilhado: abre direto na página que está na URL', async () => {
+    const { fetchMock } = renderApp(backend, '/proximos?pagina=2');
+
+    expect(await screen.findByText('Upcoming p2 #1')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/launches/upcoming?page=2'), expect.anything());
+    expect(screen.getByRole('link', { name: 'Página 2' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('navega pela paginação (próxima, última, primeira) e grava a página na URL', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp(backend, '/proximos');
+    const pagination = await screen.findByRole('navigation', { name: 'Paginação de próximos lançamentos' });
+
+    // Na 1ª página, "Primeira" e "Anterior" aparecem esmaecidas, mas não são links.
+    expect(within(pagination).queryByRole('link', { name: 'Primeira página' })).not.toBeInTheDocument();
+    expect(within(pagination).queryByRole('link', { name: 'Página anterior' })).not.toBeInTheDocument();
+
+    await user.click(within(pagination).getByRole('link', { name: 'Próxima página' }));
+    expect(await screen.findByText('Upcoming p2 #1')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?pagina=2');
+
+    await user.click(within(pagination).getByRole('link', { name: 'Última página' }));
+    expect(await screen.findByText('Upcoming p3 #1')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?pagina=3');
+
+    await user.click(within(pagination).getByRole('link', { name: 'Primeira página' }));
+    expect(await screen.findByText('Upcoming p1 #1')).toBeInTheDocument();
+    expect(router.state.location.search).toBe(''); // página 1 não aparece na URL
+  });
+
+  it('página que não existe mais (?pagina=99) vai para a última', async () => {
+    const { router } = renderApp(backend, '/proximos?pagina=99');
+
+    expect(await screen.findByText('Upcoming p3 #1')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?pagina=3');
   });
 });
 

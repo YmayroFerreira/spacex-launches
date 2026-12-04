@@ -34,20 +34,22 @@ export function useLatestLaunch() {
   });
 }
 
-/** Lista paginada. O tamanho da página (10) é fixo e definido pelo backend. */
-export function useUpcomingLaunches(page: number) {
-  return useQuery({
-    queryKey: launchKeys.upcoming(page),
-    queryFn: ({ signal }) => api.getUpcomingLaunches(page, signal),
-    // Ao trocar de página, mantém a página anterior na tela até a nova chegar (sem "piscar").
-    placeholderData: keepPreviousData,
-  });
-}
+/** As duas listas paginadas do app. */
+export type LaunchListKind = 'upcoming' | 'past';
 
-export function usePastLaunches(page: number) {
+/**
+ * Uma página de uma das listas. O tamanho da página (10) é fixo e definido pelo backend.
+ *
+ * Um hook só para as duas listas (em vez de um para cada): a página de lista é a mesma
+ * para próximos e passados, e chamar hooks diferentes conforme uma prop quebraria a
+ * regra de que os hooks são sempre os mesmos, na mesma ordem.
+ */
+export function useLaunchList(kind: LaunchListKind, page: number) {
   return useQuery({
-    queryKey: launchKeys.past(page),
-    queryFn: ({ signal }) => api.getPastLaunches(page, signal),
+    queryKey: kind === 'upcoming' ? launchKeys.upcoming(page) : launchKeys.past(page),
+    queryFn: ({ signal }) =>
+      kind === 'upcoming' ? api.getUpcomingLaunches(page, signal) : api.getPastLaunches(page, signal),
+    // Ao trocar de página, mantém a página anterior na tela até a nova chegar (sem "piscar").
     placeholderData: keepPreviousData,
   });
 }

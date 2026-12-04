@@ -7,3 +7,14 @@ export function readPageParam(value: string | null): number {
   const page = Number(value);
   return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
+
+/**
+ * Lê a página digitada no campo "Ir para a página".
+ * Fora do intervalo, vai para a ponta mais próxima (0 → 1; 999 → última);
+ * vazio ou não numérico devolve null (não navega).
+ */
+export function parsePageInput(value: string, totalPages: number): number | null {
+  const text = value.trim();
+  if (!/^\d+$/.test(text)) return null;
+  return Math.min(Math.max(Number(text), 1), Math.max(totalPages, 1));
+}

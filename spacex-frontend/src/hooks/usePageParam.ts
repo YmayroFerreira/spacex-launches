@@ -1,35 +1,35 @@
 import { useCallback } from 'react';
-import { useSearchParams } from 'react-router';
+import { type To, useSearchParams } from 'react-router';
 import { readPageParam } from '../lib/pagination';
 
-/**
- * Página atual de uma lista, guardada na URL (ex.: ?proximos=2&passados=3) e não num useState.
- *
- * Por quê: ao abrir os detalhes de um lançamento e voltar, a página inicial é montada
- * de novo e um useState voltaria para a página 1. Na URL, a página sobrevive ao "voltar",
- * ao F5 e a um link copiado.
- */
-export function usePageParam(name: string): [number, (page: number) => void] {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const page = readPageParam(searchParams.get(name));
+/** Nome do parâmetro da página na URL: /proximos?pagina=3. */
+export const PAGE_PARAM = 'pagina';
 
-  const setPage = useCallback(
-    (next: number) => {
-      setSearchParams(
-        (current) => {
-          // Copia os parâmetros atuais: mudar uma lista não pode apagar a página da outra (nem o ?ab=).
-          const params = new URLSearchParams(current);
-          if (next <= 1) params.delete(name);
-          else params.set(name, String(next));
-          return params;
-        },
-        // replace: trocar de página não cria uma entrada nova no histórico (o "voltar" sai da lista);
-        // preventScrollReset: a tela fica onde está, em vez de pular para o topo.
-        { replace: true, preventScrollReset: true },
-      );
+/**
+ * Página atual de uma lista, guardada na URL (/proximos?pagina=3), e não num useState.
+ *
+ * Por quê: o endereço é a página. Quem compartilha o link, dá F5 ou usa o "voltar"
+ * do navegador cai exatamente na mesma página da lista.
+ *
+ * Devolve a página atual e linkTo(n), o endereço da página n (usado nos links da
+ * paginação). Os outros parâmetros da URL são mantidos (ex.: ?ab=test).
+ */
+export function usePageParam(): { page: number; linkTo: (page: number) => To } {
+  const [searchParams] = useSearchParams();
+  const page = readPageParam(searchParams.get(PAGE_PARAM));
+
+  const linkTo = useCallback(
+    (target: number): To => {
+      const params = new URLSearchParams(searchParams);
+      // Página 1 some da URL: /proximos em vez de /proximos?pagina=1.
+      if (target <= 1) params.delete(PAGE_PARAM);
+      else params.set(PAGE_PARAM, String(target));
+      const search = params.toString();
+      // Sem pathname: o React Router mantém o caminho atual e troca só a busca.
+      return { search: search ? `?${search}` : '' };
     },
-    [name, setSearchParams],
+    [searchParams],
   );
 
-  return [page, setPage];
+  return { page, linkTo };
 }
