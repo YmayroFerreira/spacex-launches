@@ -1,0 +1,31 @@
+# Integração contínua do backend: a cada push ou pull request que mexa no backend,
+# o GitHub instala as dependências e roda checagem de tipos, lint, testes e build.
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['spacex-backend/**', '.github/workflows/backend.yml']
+  pull_request:
+    paths: ['spacex-backend/**', '.github/workflows/backend.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: spacex-backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: spacex-backend/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
