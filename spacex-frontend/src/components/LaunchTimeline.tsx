@@ -1,6 +1,6 @@
 import type { Launch } from '../api/types';
 import { formatDayBadge, formatLaunchDate } from '../lib/format';
-import { groupByMonth } from '../lib/timeline';
+import { groupByPeriod } from '../lib/timeline';
 import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
 import styles from './LaunchTimeline.module.css';
 import { StatusBadge } from './StatusBadge';
@@ -18,7 +18,7 @@ interface LaunchTimelineProps {
 export function LaunchTimeline({ launches, section }: LaunchTimelineProps) {
   return (
     <ol className={styles.timeline}>
-      {groupByMonth(launches).map((group) => (
+      {groupByPeriod(launches).map((group) => (
         <li key={group.key} className={styles.group}>
           <h3 className={styles.month}>{group.label}</h3>
           <ol className={styles.items}>

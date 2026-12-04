@@ -1,31 +1,38 @@
+import { displayTimeZone, parsePrecision } from './precision';
+
 /**
  * Formatação de datas dos lançamentos em português.
  *
  * A LL2 informa a PRECISÃO da data (datePrecision). Um lançamento previsto só para
  * "dezembro de 2027" não deve aparecer como "1 de dezembro de 2027 às 00:00",
- * o que daria uma falsa impressão de exatidão.
+ * o que daria uma falsa impressão de exatidão. A leitura da precisão fica em precision.ts.
  */
-
-const TIME_PRECISIONS = new Set(['Second', 'Minute', 'Hour']);
-
-export function formatLaunchDate(iso: string, precision: string | null, timeZone?: string): string {
+export function formatLaunchDate(iso: string, precisionName: string | null, timeZone?: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return 'Data indefinida';
 
+  const precision = parsePrecision(precisionName);
   const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('pt-BR', { ...options, timeZone }).format(date);
+    new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: displayTimeZone(precision, timeZone) }).format(date);
+  const year = () => format({ year: 'numeric' });
 
-  if (precision === null || TIME_PRECISIONS.has(precision)) {
-    return format({ dateStyle: 'long', timeStyle: 'short' });
+  switch (precision.kind) {
+    case 'time':
+      return format({ dateStyle: 'long', timeStyle: 'short' });
+    case 'day':
+      return format({ dateStyle: 'long' });
+    case 'week':
+      return `Semana de ${format({ dateStyle: 'long' })}`;
+    case 'month':
+      return format({ month: 'long', year: 'numeric' });
+    case 'quarter':
+      return `${precision.number}º trimestre de ${year()}`;
+    case 'half':
+      return `${precision.number}º semestre de ${year()}`;
+    case 'year':
+      return year();
   }
-  if (precision === 'Day') return format({ dateStyle: 'long' });
-  if (precision === 'Week') return `Semana de ${format({ dateStyle: 'long' })}`;
-  if (precision === 'Month') return format({ month: 'long', year: 'numeric' });
-  return format({ year: 'numeric' });
 }
-
-/** Precisões em que a LL2 sabe pelo menos o DIA do lançamento. */
-const DAY_PRECISIONS = new Set([...TIME_PRECISIONS, 'Day']);
 
 /**
  * Dia e mês curtos para o "calendário" da linha do tempo: { day: '04', month: 'dez' }.
@@ -33,14 +40,15 @@ const DAY_PRECISIONS = new Set([...TIME_PRECISIONS, 'Day']);
  */
 export function formatDayBadge(
   iso: string,
-  precision: string | null,
+  precisionName: string | null,
   timeZone?: string,
 ): { day: string; month: string } | null {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime()) || (precision !== null && !DAY_PRECISIONS.has(precision))) return null;
+  const precision = parsePrecision(precisionName);
+  if (Number.isNaN(date.getTime()) || (precision.kind !== 'time' && precision.kind !== 'day')) return null;
 
   const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('pt-BR', { ...options, timeZone }).format(date);
+    new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: displayTimeZone(precision, timeZone) }).format(date);
 
   return { day: part({ day: '2-digit' }), month: part({ month: 'short' }).replace('.', '') };
 }

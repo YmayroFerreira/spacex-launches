@@ -17,8 +17,21 @@ describe('formatLaunchDate', () => {
     expect(formatLaunchDate('2027-03-01T00:00:00Z', 'Month', UTC)).toBe('março de 2027');
   });
 
-  it('mostra só o ano para precisões maiores', () => {
+  it('mostra trimestre e semestre quando é tudo o que a LL2 sabe', () => {
+    expect(formatLaunchDate('2026-12-31T00:00:00Z', 'Quarter 4', UTC)).toBe('4º trimestre de 2026');
+    expect(formatLaunchDate('2027-06-30T00:00:00Z', 'Half 1', UTC)).toBe('1º semestre de 2027');
+  });
+
+  it('mostra só o ano quando a precisão é de ano', () => {
     expect(formatLaunchDate('2027-01-01T00:00:00Z', 'Year', UTC)).toBe('2027');
+  });
+
+  it('datas aproximadas não "voltam um dia" no fuso do Brasil', () => {
+    // A LL2 guarda "6 de janeiro" como 06/01 00:00 UTC, que em São Paulo seria 05/01 21:00.
+    const saoPaulo = 'America/Sao_Paulo';
+    expect(formatLaunchDate('2027-01-06T00:00:00Z', 'Day', saoPaulo)).toBe('6 de janeiro de 2027');
+    expect(formatLaunchDate('2027-01-01T00:00:00Z', 'Month', saoPaulo)).toBe('janeiro de 2027');
+    expect(formatDayBadge('2027-01-06T00:00:00Z', 'Day', saoPaulo)).toEqual({ day: '06', month: 'jan' });
   });
 
   it('não quebra com uma data inválida', () => {
