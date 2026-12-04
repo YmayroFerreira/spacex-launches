@@ -58,7 +58,7 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 | **Hipótese**     | Mostrar a imagem do foguete no destaque aumenta o interesse pelo próximo lançamento.                   |
 | **Feature flag** | `hero-image`, variantes `control` (sem imagem) e `test` (com imagem), 50/50                            |
 | **Métrica**      | evento `launch_details_clicked` (clique em "Ver detalhes"), com `launch_id`, `launch_name` e `section` |
-| **Exposição**    | `$feature_flag_called`, enviado pelo PostHog no momento em que a variante é lida                       |
+| **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida |
 
 Cuidados de implementação (`src/analytics/heroVariant.ts`):
 

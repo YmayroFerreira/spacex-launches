@@ -67,7 +67,7 @@ export function useHeroImageVariant(): HeroVariant | undefined {
         decide('control');
         return;
       }
-      // getFeatureFlag também envia o evento de exposição ($feature_flag_called),
+      // getFeatureFlag também envia o evento de exposição ( / ),
       // que é o que diz ao PostHog "esta pessoa entrou no experimento".
       decide(toHeroVariant(posthog.getFeatureFlag(FEATURE_FLAGS.heroImage)));
     });
