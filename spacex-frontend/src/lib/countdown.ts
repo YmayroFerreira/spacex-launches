@@ -1,6 +1,6 @@
 /**
  * Contagem regressiva no padrão de lançamentos: "T-" antes da decolagem, "T+" depois.
- * Função pura (recebe o "agora" por parâmetro), por isso é fácil de testar.
+ * Funções puras (recebem o "agora" por parâmetro), por isso são fáceis de testar.
  */
 
 export interface Countdown {
@@ -19,7 +19,7 @@ const DAY = 24 * HOUR;
 
 export function getCountdown(targetIso: string, now: number): Countdown {
   const diff = new Date(targetIso).getTime() - now;
-  // Arredonda para segundos inteiros "para baixo" no sentido do tempo restante.
+  // Descarta os milissegundos: com 9,999 s restantes, mostra 9 (e não 10).
   const total = Math.floor(Math.abs(diff) / SECOND) * SECOND;
 
   return {
@@ -31,12 +31,23 @@ export function getCountdown(targetIso: string, now: number): Countdown {
   };
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
+const plural = (value: number, singular: string, pluralForm: string) =>
+  `${value} ${value === 1 ? singular : pluralForm}`;
 
-/** Ex.: "T- 2d 04:12:09" ou "T+ 00:05:00". */
-export function formatCountdown({ sign, days, hours, minutes, seconds }: Countdown): string {
-  const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-  return `T${sign} ${days > 0 ? `${days}d ` : ''}${clock}`;
+/**
+ * Versão em texto corrido, para leitores de tela (os blocos visuais "02 | 04 | 12 | 09"
+ * não fazem sentido lidos em voz alta).
+ * Ex.: "Tempo até a decolagem: 2 dias, 4 horas, 12 minutos e 9 segundos".
+ */
+export function describeCountdown({ sign, days, hours, minutes, seconds }: Countdown): string {
+  const parts = [
+    ...(days > 0 ? [plural(days, 'dia', 'dias')] : []),
+    plural(hours, 'hora', 'horas'),
+    plural(minutes, 'minuto', 'minutos'),
+    plural(seconds, 'segundo', 'segundos'),
+  ];
+  const text = `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}`;
+  return sign === '-' ? `Tempo até a decolagem: ${text}` : `Tempo desde a hora prevista: ${text}`;
 }
 
 /**

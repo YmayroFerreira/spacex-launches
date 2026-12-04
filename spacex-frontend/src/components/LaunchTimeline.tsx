@@ -1,0 +1,63 @@
+import type { Launch } from '../api/types';
+import { formatDayBadge, formatLaunchDate } from '../lib/format';
+import { groupByMonth } from '../lib/timeline';
+import { LaunchDetails } from './LaunchDetails';
+import styles from './LaunchTimeline.module.css';
+import { StatusBadge } from './StatusBadge';
+
+/**
+ * Linha do tempo dos próximos lançamentos, agrupada por mês.
+ * Cada item tem um "calendário" com o dia (ou "a definir"), os dados principais e o "Ver detalhes".
+ */
+export function LaunchTimeline({ launches }: { launches: Launch[] }) {
+  return (
+    <ol className={styles.timeline}>
+      {groupByMonth(launches).map((group) => (
+        <li key={group.key} className={styles.group}>
+          <h3 className={styles.month}>{group.label}</h3>
+          <ol className={styles.items}>
+            {group.launches.map((launch) => (
+              <li key={launch.id}>
+                <TimelineItem launch={launch} />
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function TimelineItem({ launch }: { launch: Launch }) {
+  const day = formatDayBadge(launch.date, launch.datePrecision);
+
+  return (
+    <article className={styles.item}>
+      <time className={styles.day} dateTime={launch.date}>
+        {day ? (
+          <>
+            <span className={styles.dayNumber}>{day.day}</span>
+            <span className={styles.dayMonth}>{day.month}</span>
+          </>
+        ) : (
+          <span className={styles.dayUnknown}>a definir</span>
+        )}
+      </time>
+
+      <div className={styles.content}>
+        <div className={styles.header}>
+          <h4 className={styles.name}>{launch.name}</h4>
+          <StatusBadge status={launch.status} />
+        </div>
+        <p className={styles.meta}>
+          {[formatLaunchDate(launch.date, launch.datePrecision), launch.launchPad?.location ?? launch.launchPad?.name]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+        <LaunchDetails launch={launch} section="upcoming" />
+      </div>
+
+      {launch.thumbnailUrl && <img className={styles.thumbnail} src={launch.thumbnailUrl} alt="" loading="lazy" />}
+    </article>
+  );
+}

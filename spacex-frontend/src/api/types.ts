@@ -33,6 +33,8 @@ export interface Launch {
   } | null;
   imageUrl: string | null;
   thumbnailUrl: string | null;
+  /** Autor da foto (ex.: "SpaceX"), exibido como crédito. */
+  imageCredit: string | null;
   probability: number | null;
   webcastLive: boolean;
   failReason: string | null;

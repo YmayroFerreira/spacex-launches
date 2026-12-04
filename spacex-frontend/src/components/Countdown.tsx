@@ -1,15 +1,36 @@
 import { useNow } from '../hooks/useNow';
-import { formatCountdown, getCountdown } from '../lib/countdown';
+import { describeCountdown, getCountdown } from '../lib/countdown';
+import styles from './Countdown.module.css';
+
+const pad = (value: number) => String(value).padStart(2, '0');
 
 /**
- * Contagem regressiva até a decolagem, atualizada a cada segundo.
- * role="timer" avisa leitores de tela que é um relógio, sem ler cada segundo em voz alta.
+ * Contagem regressiva em blocos (dias | horas | min | seg), atualizada a cada segundo.
+ *
+ * role="timer" diz ao leitor de tela que é um relógio, SEM anunciar cada segundo.
+ * O aria-label traz a versão em texto corrido; os blocos visuais ficam escondidos
+ * do leitor (aria-hidden), porque "02 dias 04 horas" lido bloco a bloco confunde.
  */
-export function Countdown({ date, className }: { date: string; className?: string }) {
-  const now = useNow();
+export function Countdown({ date }: { date: string }) {
+  const countdown = getCountdown(date, useNow());
+  const units = [
+    { label: 'dias', value: countdown.days },
+    { label: 'horas', value: countdown.hours },
+    { label: 'min', value: countdown.minutes },
+    { label: 'seg', value: countdown.seconds },
+  ];
+
   return (
-    <p role="timer" className={className}>
-      {formatCountdown(getCountdown(date, now))}
-    </p>
+    <div role="timer" aria-label={describeCountdown(countdown)} className={styles.countdown}>
+      <span className={styles.sign} aria-hidden="true">
+        T{countdown.sign}
+      </span>
+      {units.map((unit) => (
+        <span key={unit.label} className={styles.unit} aria-hidden="true">
+          <span className={styles.value}>{pad(unit.value)}</span>
+          <span className={styles.label}>{unit.label}</span>
+        </span>
+      ))}
+    </div>
   );
 }

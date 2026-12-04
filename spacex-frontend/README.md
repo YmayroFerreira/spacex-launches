@@ -2,14 +2,15 @@
 
 Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../spacex-backend) e mostra:
 
-- o próximo lançamento da SpaceX, em destaque, com contagem regressiva;
+- o próximo lançamento da SpaceX, em destaque, com contagem regressiva em blocos;
 - o último lançamento;
-- os próximos lançamentos (paginado);
-- os lançamentos passados (paginado).
+- os próximos lançamentos, numa linha do tempo agrupada por mês (paginado);
+- os lançamentos passados, numa grade de cards com foto (paginado);
+- no topo, o total de próximos e de lançamentos no histórico (do `pagination.total`, sem chamada extra).
 
 Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**.
 
-O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente.
+O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente. As **imagens** são a exceção: o backend entrega os endereços e o crédito, e o navegador baixa os arquivos direto do servidor de arquivos da The Space Devs (não contam no limite da LL2).
 
 ---
 
@@ -58,7 +59,7 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 | **Hipótese**     | Mostrar a imagem do foguete no destaque aumenta o interesse pelo próximo lançamento.                   |
 | **Feature flag** | `hero-image`, variantes `control` (sem imagem) e `test` (com imagem), 50/50                            |
 | **Métrica**      | evento `launch_details_clicked` (clique em "Ver detalhes"), com `launch_id`, `launch_name` e `section` |
-| **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida |
+| **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida             |
 
 Cuidados de implementação (`src/analytics/heroVariant.ts`):
 
@@ -90,8 +91,8 @@ src/
 │   ├── posthog.ts            PostHog: inicialização, nomes de flags/eventos, track()
 │   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
 │   └── hotjar.ts             Hotjar
-├── lib/                      funções puras: datas, contagem regressiva, status, React Query
-├── components/               NextLaunchHero, LaunchCard, LaunchDetails, StatusBadge, ...
+├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, React Query
+├── components/               NextLaunchHero, LaunchTimeline, LaunchCard, LaunchDetails, StatsBar, ...
 └── test/                     setup dos testes e dados de exemplo
 ```
 
@@ -104,7 +105,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **Tipos próprios** (`api/types.ts`) em vez de importar do backend: os projetos não compartilham código; o contrato é a API HTTP.
 - **Analytics atrás de uma fachada** (`analytics/`): componentes usam `track()` e constantes; sem chave configurada, nada é enviado e o site funciona normalmente.
 - **Hook próprio para o A/B** em vez de `useFeatureFlagVariantKey`: permite tempo limite, variante congelada e override sem exposição.
-- **CSS Modules**: estilos isolados por componente, sem dependência extra.
+- **CSS Modules**: estilos isolados por componente, sem dependência extra. O tema "mission control" (céu estrelado, desenho do planeta, linha do tempo) é todo feito em CSS, sem imagens nem bibliotecas.
 - **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00", e a contagem regressiva só aparece quando a hora é exata.
 - **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
 
@@ -112,12 +113,12 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 
 ## Testes
 
-35 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+41 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
 - `App.test.tsx`: a página inteira (as 4 seções, troca de página, erro com "Tentar novamente", destaque com e sem imagem).
 - `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado e `?ab=`.
 - `components/LaunchDetails.test.tsx`: abrir envia `launch_details_clicked` uma vez; fechar não envia.
-- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras.
+- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status).
 
 ---
 
@@ -132,3 +133,4 @@ Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, botão "Ver detalhes" co
 - O pacote final tem ~645 kB (~214 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
 - A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s no esqueleto. Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
 - "Ver detalhes" expande no lugar; não há URL própria por lançamento.
+- As fotos vêm da LL2 e muitas vezes são genéricas (a mesma foto para lançamentos do mesmo foguete e plataforma); por isso mostramos o crédito e não as chamamos de "foto da missão".

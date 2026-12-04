@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLaunchDate } from './format';
+import { formatDayBadge, formatLaunchDate } from './format';
 
 // Fuso fixo para o teste dar o mesmo resultado em qualquer máquina.
 const UTC = 'UTC';
@@ -23,5 +23,17 @@ describe('formatLaunchDate', () => {
 
   it('não quebra com uma data inválida', () => {
     expect(formatLaunchDate('não é data', 'Day', UTC)).toBe('Data indefinida');
+  });
+});
+
+describe('formatDayBadge', () => {
+  it('devolve dia e mês curtos quando a LL2 sabe o dia', () => {
+    expect(formatDayBadge('2026-12-04T20:17:56Z', 'Second', UTC)).toEqual({ day: '04', month: 'dez' });
+    expect(formatDayBadge('2027-03-09T00:00:00Z', 'Day', UTC)).toEqual({ day: '09', month: 'mar' });
+  });
+
+  it('devolve null quando o dia não é conhecido', () => {
+    expect(formatDayBadge('2027-03-01T00:00:00Z', 'Month', UTC)).toBeNull();
+    expect(formatDayBadge('não é data', 'Day', UTC)).toBeNull();
   });
 });

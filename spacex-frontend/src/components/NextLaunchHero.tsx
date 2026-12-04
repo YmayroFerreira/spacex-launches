@@ -20,7 +20,7 @@ const TITLE = 'Próximo lançamento';
 
 /**
  * Destaque do topo da página: o próximo lançamento, com contagem regressiva.
- * É aqui que o teste A/B acontece: a imagem do foguete só aparece na variante "test".
+ * É aqui que o teste A/B acontece: a foto do foguete só aparece na variante "test".
  */
 export function NextLaunchHero({ query, variant }: NextLaunchHeroProps) {
   const { data: launch, error } = query;
@@ -53,30 +53,28 @@ function HeroContent({ launch, showImage }: { launch: Launch; showImage: boolean
   const image = showImage && launch.imageUrl && !imageFailed ? launch.imageUrl : null;
 
   return (
-    <div className={`${styles.layout} ${image ? styles.withImage : ''}`}>
+    <div className={`${styles.layout} ${image ? styles.withImage : styles.withoutImage}`}>
       {image && (
-        <img
-          className={styles.image}
-          src={image}
-          alt={`Imagem do lançamento ${launch.name}`}
-          onError={() => setImageFailed(true)}
-        />
+        <figure className={styles.media}>
+          <img src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />
+          {launch.imageCredit && <figcaption className={styles.credit}>Foto: {launch.imageCredit}</figcaption>}
+        </figure>
       )}
 
       <div className={styles.info}>
-        <p className={styles.eyebrow}>{TITLE}</p>
-
-        <div className={styles.titleRow}>
-          <h2 className={styles.name}>{launch.name}</h2>
-          <StatusBadge status={launch.status} />
+        <div className={styles.eyebrowRow}>
+          <p className={styles.eyebrow}>{TITLE}</p>
           {launch.webcastLive && <span className={styles.live}>Ao vivo</span>}
         </div>
 
-        {hasPreciseTime(launch.datePrecision) && <Countdown date={launch.date} className={styles.countdown} />}
+        <h2 className={styles.name}>{launch.name}</h2>
 
-        <time className={styles.date} dateTime={launch.date}>
-          {formatLaunchDate(launch.date, launch.datePrecision)}
-        </time>
+        <div className={styles.meta}>
+          <StatusBadge status={launch.status} />
+          <time dateTime={launch.date}>{formatLaunchDate(launch.date, launch.datePrecision)}</time>
+        </div>
+
+        {hasPreciseTime(launch.datePrecision) && <Countdown date={launch.date} />}
 
         <dl className={styles.facts}>
           {launch.rocket && (

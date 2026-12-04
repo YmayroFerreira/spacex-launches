@@ -1,58 +1,95 @@
 .hero {
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background: linear-gradient(135deg, var(--color-surface-raised), var(--color-surface));
+  position: relative;
+  /* coluna flexível: o conteúdo acompanha a altura do destaque, que estica até a do card ao lado */
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--color-surface-solid);
+  box-shadow: 0 30px 80px -40px rgb(56 98 180 / 0.6);
 }
 
-/* Sem imagem (controle): só o texto. Com imagem (teste): imagem + texto lado a lado. */
 .layout {
-  display: grid;
+  position: relative;
+  flex: 1;
+  min-height: 24rem;
 }
 
+/*
+ * Controle (sem foto): um "planeta" e uma órbita desenhados só com gradientes no canto direito.
+ * Decoração abstrata, não uma foto: a diferença testada no A/B continua sendo a imagem do foguete.
+ */
+.withoutImage {
+  background:
+    radial-gradient(circle at 105% 120%, rgb(124 196 255 / 0.25) 0 18%, transparent 18.5%),
+    radial-gradient(circle at 105% 120%, transparent 0 34%, rgb(124 196 255 / 0.18) 34.2% 34.6%, transparent 34.8%),
+    radial-gradient(circle at 105% 120%, transparent 0 52%, rgb(255 255 255 / 0.08) 52.2% 52.5%, transparent 52.7%),
+    linear-gradient(135deg, var(--color-surface-raised), var(--color-surface-solid));
+}
+
+/* Teste (com foto): a foto ocupa o destaque inteiro, atrás do texto. */
 .withImage {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  min-height: 26rem;
 }
 
-.image {
+.media {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.media img {
   width: 100%;
   height: 100%;
-  min-height: 16rem;
-  max-height: 28rem;
   object-fit: cover;
+  /* o texto fica à esquerda, então mostramos mais da direita da foto */
+  object-position: 70% center;
+}
+
+/* Escurece a foto do lado do texto, para o texto continuar legível sobre qualquer imagem. */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 7 13 / 0.95) 0%, rgb(5 7 13 / 0.75) 45%, rgb(5 7 13 / 0.15) 100%);
+}
+
+.credit {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  font-size: 0.6875rem;
+  color: rgb(255 255 255 / 0.7);
 }
 
 .info {
+  position: relative; /* acima da foto */
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: 2.25rem 2.5rem 2.5rem;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
   gap: 0.75rem;
-  padding: 1.75rem 2rem 2rem;
 }
 
 .eyebrow {
   margin: 0;
   color: var(--color-accent);
   font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.name {
-  margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.2;
-}
-
 .live {
-  padding: 0.125rem 0.625rem;
+  padding: 0.1rem 0.6rem;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -60,38 +97,50 @@
   background: #e5484d;
 }
 
-.countdown {
+.name {
   margin: 0;
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
-.date {
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   color: var(--color-muted);
 }
 
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  margin: 0.25rem 0 0.5rem;
+  gap: 0.75rem 2.5rem;
+  margin: 0;
 }
 
 .facts dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--color-muted);
-  font-size: 0.8125rem;
 }
 
 .facts dd {
   margin: 0;
+  font-weight: 600;
 }
 
-/* Esqueleto: mesma altura aproximada do destaque, com um brilho passando. */
+.message {
+  padding: 2rem 2.5rem;
+}
+
+/* Esqueleto: mesma altura do destaque, com um brilho passando. */
 .skeleton {
-  min-height: 18rem;
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.04) 50%, transparent 100%) 0 0 / 200% 100%;
+  flex: 1;
+  min-height: 24rem;
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.05) 50%, transparent 100%) 0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 
@@ -101,22 +150,24 @@
   }
 }
 
-/* Telas estreitas: imagem em cima, texto embaixo. */
+/* Telas estreitas: foto como faixa no topo, texto embaixo. */
 @media (max-width: 48rem) {
-  .withImage {
-    grid-template-columns: 1fr;
-  }
-
-  .image {
-    min-height: 0;
+  .media {
+    position: relative;
     aspect-ratio: 16 / 9;
   }
 
+  .media::after {
+    background: linear-gradient(180deg, transparent 50%, var(--color-surface-solid) 100%);
+  }
+
   .info {
-    padding: 1.25rem;
+    padding: 1.5rem 1.25rem 1.75rem;
   }
 }
 
-.message {
-  padding: 1.5rem 2rem;
+@media (max-width: 48rem) {
+  .withImage {
+    min-height: 0;
+  }
 }

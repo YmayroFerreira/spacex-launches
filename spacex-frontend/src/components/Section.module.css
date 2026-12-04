@@ -1,26 +1,54 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Título com um traço laranja à esquerda, no estilo "painel de controle". */
 .title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem;
+.title::before {
+  content: '';
+  width: 0.35rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: var(--color-flame);
+}
+
+.subtitle {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--color-muted);
+}
+
+.content {
   transition: opacity 150ms;
 }
 
-.list[aria-busy='true'] {
+.content[aria-busy='true'] {
   opacity: 0.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .pagination {
@@ -28,4 +56,10 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
+}
+
+.pageInfo {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-muted);
 }

@@ -35,6 +35,7 @@ function backend(url: URL): Response {
         page([{ ...nextLaunch, name: `Upcoming página ${url.searchParams.get('page')}` }], {
           page: Number(url.searchParams.get('page')),
           totalPages: 3,
+          total: 25,
           hasNextPage: true,
           hasPreviousPage: url.searchParams.get('page') !== '1',
         }),
@@ -56,6 +57,8 @@ describe('App', () => {
     expect(await within(next).findByText('Falcon 9 Block 5 | NROL-132')).toBeInTheDocument();
     expect(await within(latest).findByText('Falcon 9 Block 5 | CHORUS')).toBeInTheDocument();
     expect(await screen.findByText('Upcoming página 1')).toBeInTheDocument();
+    // números do topo: vêm do pagination.total das listas, sem chamada extra
+    expect(screen.getByText('Próximos lançamentos', { selector: 'dt' }).nextElementSibling).toHaveTextContent('25');
     expect(
       await within(screen.getByRole('region', { name: 'Lançamentos passados' })).findByText(
         'Falcon 9 Block 5 | CHORUS',
@@ -79,7 +82,7 @@ describe('App', () => {
   describe('teste A/B do destaque', () => {
     const withImage = (url: URL) =>
       url.pathname === '/launches/next'
-        ? jsonResponse({ data: { ...nextLaunch, imageUrl: 'https://example.com/foguete.jpg' } })
+        ? jsonResponse({ data: { ...nextLaunch, imageUrl: 'https://example.com/foguete.jpg', imageCredit: 'SpaceX' } })
         : backend(url);
 
     it('controle: sem PostHog configurado, o destaque não tem imagem', async () => {
@@ -88,7 +91,7 @@ describe('App', () => {
 
       await within(hero).findByText('Falcon 9 Block 5 | NROL-132');
       expect(within(hero).queryByRole('img')).not.toBeInTheDocument();
-      expect(within(hero).getByRole('timer')).toHaveTextContent(/^T[-+] /);
+      expect(within(hero).getByRole('timer')).toHaveAccessibleName(/^Tempo (até a decolagem|desde a hora prevista): /);
     });
 
     it('teste: com ?ab=test o destaque mostra a imagem do foguete', async () => {
@@ -99,6 +102,7 @@ describe('App', () => {
       expect(
         await within(hero).findByRole('img', { name: 'Imagem do lançamento Falcon 9 Block 5 | NROL-132' }),
       ).toHaveAttribute('src', 'https://example.com/foguete.jpg');
+      expect(within(hero).getByText('Foto: SpaceX')).toBeInTheDocument();
     });
   });
 

@@ -15,6 +15,7 @@ export const nextLaunch: Launch = {
   launchPad: { name: 'Space Launch Complex 4E', location: 'Vandenberg SFB, CA, USA' },
   imageUrl: null,
   thumbnailUrl: null,
+  imageCredit: null,
   probability: null,
   webcastLive: false,
   failReason: null,
