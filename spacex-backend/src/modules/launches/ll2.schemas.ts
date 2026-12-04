@@ -25,6 +25,7 @@ const ll2LaunchSchema = z.object({
     .object({
       image_url: z.string().nullish(),
       thumbnail_url: z.string().nullish(),
+      credit: z.string().nullish(),
     })
     .nullish(),
   probability: z.number().nullish(),

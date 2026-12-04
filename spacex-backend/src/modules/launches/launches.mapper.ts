@@ -33,6 +33,8 @@ export function toLaunch(source: Ll2Launch): Launch {
       : null,
     imageUrl: source.image?.image_url ?? null,
     thumbnailUrl: source.image?.thumbnail_url ?? null,
+    // Autor da foto, para dar o crédito na tela. "" vira null, como no failReason.
+    imageCredit: source.image?.credit || null,
     probability: source.probability ?? null,
     webcastLive: source.webcast_live ?? false,
     // A LL2 usa "" quando não há motivo de falha; normalizamos para null.

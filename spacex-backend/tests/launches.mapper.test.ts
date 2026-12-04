@@ -33,6 +33,7 @@ describe('toLaunch', () => {
       },
       imageUrl: expect.stringMatching(/^https:\/\/.+\.jpg$/),
       thumbnailUrl: expect.stringMatching(/^https:\/\//),
+      imageCredit: 'SpaceX',
       probability: null,
       webcastLive: false,
       failReason: null, // a LL2 manda "" e normalizamos para null
@@ -54,6 +55,7 @@ describe('toLaunch', () => {
       mission: null,
       launchPad: null,
       imageUrl: null,
+      imageCredit: null,
       webcastLive: false,
       failReason: null,
       status: { description: null },

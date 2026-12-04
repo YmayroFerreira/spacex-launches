@@ -31,6 +31,8 @@ export interface Launch {
   } | null;
   imageUrl: string | null;
   thumbnailUrl: string | null;
+  /** Autor da foto (ex.: "SpaceX"), para exibir o crédito. */
+  imageCredit: string | null;
   /** Probabilidade de condições favoráveis (0–100), quando informada. */
   probability: number | null;
   webcastLive: boolean;

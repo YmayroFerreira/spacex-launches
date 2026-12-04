@@ -72,6 +72,7 @@ npm run dev            # http://localhost:3333
       "launchPad": { "name": "Space Launch Complex 4E", "location": "Vandenberg SFB, CA, USA" },
       "imageUrl": "https://…",
       "thumbnailUrl": "https://…",
+      "imageCredit": "SpaceX",
       "probability": null,
       "webcastLive": false,
       "failReason": null
