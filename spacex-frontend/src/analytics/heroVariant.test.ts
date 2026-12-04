@@ -1,6 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HERO_VARIANT_TIMEOUT_MS, readVariantOverride, toHeroVariant, useHeroImageVariant } from './heroVariant';
+import {
+  forgetHeroVariant,
+  HERO_VARIANT_TIMEOUT_MS,
+  readVariantOverride,
+  toHeroVariant,
+  useHeroImageVariant,
+} from './heroVariant';
 
 /**
  * O PostHog de verdade é trocado por um falso: o teste controla QUANDO as flags
@@ -47,6 +53,7 @@ function flagsLoaded(variant: unknown, context?: { errorsLoading?: boolean }) {
 beforeEach(() => {
   fake.enabled = true;
   fake.listeners.clear();
+  forgetHeroVariant(); // cada teste é uma visita nova
 });
 
 describe('useHeroImageVariant', () => {
@@ -69,6 +76,19 @@ describe('useHeroImageVariant', () => {
 
     expect(result.current).toBe('test');
     expect(fake.listeners.size).toBe(0); // parou de ouvir
+  });
+
+  it('lembra a variante ao voltar para a página, sem perguntar nem reportar de novo', () => {
+    const first = renderHook(() => useHeroImageVariant());
+    flagsLoaded('test');
+    first.unmount(); // a pessoa abriu os detalhes de um lançamento
+
+    const second = renderHook(() => useHeroImageVariant()); // e voltou
+
+    expect(second.result.current).toBe('test'); // na hora, sem esqueleto
+    expect(fake.listeners.size).toBe(0);
+    expect(fake.getFeatureFlag).toHaveBeenCalledTimes(1);
+    expect(fake.registerProperties).toHaveBeenCalledTimes(1);
   });
 
   it('cai no controle se o PostHog demorar demais', () => {

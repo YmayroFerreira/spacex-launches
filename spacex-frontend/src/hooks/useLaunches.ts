@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
+import type { Launch, PaginatedLaunches } from '../api/types';
 
 /**
  * Hooks de dados dos lançamentos. Os componentes só chamam useNextLaunch() etc.
@@ -16,6 +17,7 @@ export const launchKeys = {
   latest: () => [...launchKeys.all, 'latest'] as const,
   upcoming: (page: number) => [...launchKeys.all, 'upcoming', { page }] as const,
   past: (page: number) => [...launchKeys.all, 'past', { page }] as const,
+  detail: (id: string) => [...launchKeys.all, 'detail', id] as const,
 };
 
 export function useNextLaunch() {
@@ -48,4 +50,44 @@ export function usePastLaunches(page: number) {
     queryFn: ({ signal }) => api.getPastLaunches(page, signal),
     placeholderData: keepPreviousData,
   });
+}
+
+/**
+ * Um lançamento pelo id (página de detalhes).
+ *
+ * Quem chega pela página inicial já tem esse lançamento no cache, dentro de alguma
+ * lista: initialData o usa, e a página abre na hora, sem esperar a API. Quem chega
+ * por um link direto não tem nada no cache e o lançamento é buscado em /launches/:id.
+ */
+export function useLaunch(id: string) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: launchKeys.detail(id),
+    queryFn: ({ signal }) => api.getLaunch(id, signal),
+    initialData: () => findCachedLaunch(queryClient, id)?.launch,
+    // A "idade" do dado é a da lista de onde ele veio: se ela já estiver velha
+    // (staleTime), o React Query busca a versão nova em segundo plano.
+    initialDataUpdatedAt: () => findCachedLaunch(queryClient, id)?.updatedAt,
+  });
+}
+
+/** Procura o lançamento em tudo o que já foi carregado (próximo, último e as páginas das listas). */
+export function findCachedLaunch(
+  queryClient: QueryClient,
+  id: string,
+): { launch: Launch; updatedAt: number } | undefined {
+  let found: { launch: Launch; updatedAt: number } | undefined;
+
+  for (const query of queryClient.getQueryCache().findAll({ queryKey: launchKeys.all })) {
+    const data = query.state.data as Launch | PaginatedLaunches | undefined;
+    if (!data) continue;
+
+    const launches = 'pagination' in data ? data.data : [data];
+    const launch = launches.find((item) => item.id === id);
+    // O mesmo lançamento pode estar em mais de uma lista: fica a cópia mais recente.
+    if (launch && (!found || query.state.dataUpdatedAt > found.updatedAt)) {
+      found = { launch, updatedAt: query.state.dataUpdatedAt };
+    }
+  }
+  return found;
 }

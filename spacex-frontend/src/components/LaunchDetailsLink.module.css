@@ -1,0 +1,17 @@
+/* Link com cara de botão "contornado" (pílula azul). */
+.link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: background 150ms;
+}
+
+.link:hover {
+  background: var(--color-accent-soft);
+}

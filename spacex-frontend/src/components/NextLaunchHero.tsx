@@ -5,7 +5,7 @@ import type { Launch } from '../api/types';
 import { hasPreciseTime } from '../lib/countdown';
 import { formatLaunchDate } from '../lib/format';
 import { Countdown } from './Countdown';
-import { LaunchDetails } from './LaunchDetails';
+import { LaunchDetailsLink } from './LaunchDetailsLink';
 import styles from './NextLaunchHero.module.css';
 import { QueryStatus } from './QueryStatus';
 import { StatusBadge } from './StatusBadge';
@@ -97,7 +97,7 @@ function HeroContent({ launch, showImage }: { launch: Launch; showImage: boolean
           )}
         </dl>
 
-        <LaunchDetails launch={launch} section="next" />
+        <LaunchDetailsLink launch={launch} section="next" />
       </div>
     </div>
   );

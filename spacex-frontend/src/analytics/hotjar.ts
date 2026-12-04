@@ -33,3 +33,12 @@ export function hotjarEvent(name: string): void {
   if (!enabled) return;
   Hotjar.event(name);
 }
+
+/**
+ * Avisa o Hotjar que a página mudou. Numa SPA a troca de página não recarrega o site,
+ * então sem este aviso o Hotjar juntaria a página inicial e a de detalhes numa só.
+ */
+export function hotjarStateChange(path: string): void {
+  if (!enabled) return;
+  Hotjar.stateChange(path);
+}

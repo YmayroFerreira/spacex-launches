@@ -38,25 +38,52 @@ function reportHeroVariant(variant: HeroVariant): void {
 }
 
 /**
+ * Variante já decidida NESTA VISITA (até a aba ser recarregada).
+ *
+ * Fica no módulo, e não num useState, porque a página inicial é desmontada ao abrir
+ * os detalhes de um lançamento. Com useState, ao voltar a variante seria decidida de
+ * novo: o destaque mostraria o esqueleto outra vez, a exposição seria reenviada e um
+ * ?ab=test seria perdido se a URL de volta não o tivesse.
+ */
+let visitVariant: { variant: HeroVariant; forced: boolean } | undefined;
+
+/** Só para os testes: cada teste começa como uma visita nova. */
+export function forgetHeroVariant(): void {
+  visitVariant = undefined;
+}
+
+/** Variante inicial: a já lembrada, a forçada pela URL, ou controle se o PostHog estiver desligado. */
+function initialVariant(): HeroVariant | undefined {
+  if (visitVariant) return visitVariant.variant;
+
+  const override = readVariantOverride(window.location.search);
+  if (override) {
+    // forced: true = não é reportada (não entra no resultado do experimento).
+    visitVariant = { variant: override, forced: true };
+    return override;
+  }
+  return isAnalyticsEnabled() ? undefined : 'control';
+}
+
+/**
  * Devolve a variante do teste A/B, ou undefined enquanto ela ainda não foi decidida
  * (nesse intervalo o destaque mostra um esqueleto, para não "piscar" a versão errada).
  *
  * Depois de decidida, a variante não muda mais durante a visita.
  */
 export function useHeroImageVariant(): HeroVariant | undefined {
-  // Inicializadores "preguiçosos": rodam só na primeira renderização.
-  const [override] = useState(() => readVariantOverride(window.location.search));
-  const [decided, setDecided] = useState<HeroVariant | undefined>(() => (isAnalyticsEnabled() ? undefined : 'control'));
+  // Inicializador "preguiçoso": roda só na primeira renderização.
+  const [variant, setVariant] = useState(initialVariant);
 
   // Pergunta ao PostHog a variante desta pessoa.
   useEffect(() => {
-    if (override || decided) return;
+    if (variant) return;
 
     let finished = false;
-    const decide = (variant: HeroVariant) => {
+    const decide = (decided: HeroVariant) => {
       if (finished) return;
       finished = true;
-      setDecided(variant);
+      setVariant(decided);
     };
 
     const timer = setTimeout(() => decide('control'), HERO_VARIANT_TIMEOUT_MS);
@@ -67,8 +94,9 @@ export function useHeroImageVariant(): HeroVariant | undefined {
         decide('control');
         return;
       }
-      // getFeatureFlag também envia o evento de exposição ( / ),
-      // que é o que diz ao PostHog "esta pessoa entrou no experimento".
+      // getFeatureFlag também envia o evento de exposição ($feature_flag_called, que os
+      // experimentos novos do PostHog registram como $experiment_exposure): é o que diz
+      // ao PostHog "esta pessoa entrou no experimento".
       decide(toHeroVariant(posthog.getFeatureFlag(FEATURE_FLAGS.heroImage)));
     });
 
@@ -77,11 +105,15 @@ export function useHeroImageVariant(): HeroVariant | undefined {
       clearTimeout(timer);
       unsubscribe();
     };
-  }, [override, decided]);
+  }, [variant]);
 
+  // Primeira decisão da visita: lembra e reporta (uma vez só, mesmo voltando à página).
   useEffect(() => {
-    if (!override && decided) reportHeroVariant(decided);
-  }, [override, decided]);
+    if (variant && !visitVariant) {
+      visitVariant = { variant, forced: false };
+      reportHeroVariant(variant);
+    }
+  }, [variant]);
 
-  return override ?? decided;
+  return variant;
 }

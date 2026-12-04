@@ -1,7 +1,7 @@
 import type { Launch } from '../api/types';
 import { formatLaunchDate } from '../lib/format';
 import styles from './LaunchCard.module.css';
-import { LaunchDetails, type LaunchSection } from './LaunchDetails';
+import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
 import { StatusBadge } from './StatusBadge';
 
 interface LaunchCardProps {
@@ -52,7 +52,7 @@ export function LaunchCard({ launch, section }: LaunchCardProps) {
           )}
         </dl>
 
-        <LaunchDetails launch={launch} section={section} />
+        <LaunchDetailsLink launch={launch} section={section} />
       </div>
     </article>
   );

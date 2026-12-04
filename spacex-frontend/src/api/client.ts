@@ -57,6 +57,10 @@ export function createApiClient(baseUrl: string, fetchFn: typeof fetch = (...arg
 
     getPastLaunches: (page: number, signal?: AbortSignal) =>
       request<PaginatedLaunches>(`/launches/past?page=${page}`, signal),
+
+    // encodeURIComponent: o id vai dentro do caminho da URL.
+    getLaunch: (id: string, signal?: AbortSignal) =>
+      request<{ data: Launch }>(`/launches/${encodeURIComponent(id)}`, signal).then((response) => response.data),
   };
 }
 

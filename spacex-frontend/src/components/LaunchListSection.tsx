@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { PaginatedLaunches } from '../api/types';
 import { LaunchCard } from './LaunchCard';
-import type { LaunchSection } from './LaunchDetails';
+import type { LaunchSection } from './LaunchDetailsLink';
 import { LaunchTimeline } from './LaunchTimeline';
 import { QueryStatus } from './QueryStatus';
 import styles from './Section.module.css';

@@ -6,7 +6,14 @@ Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../sp
 - o último lançamento;
 - os próximos lançamentos, numa linha do tempo agrupada por mês (paginado);
 - os lançamentos passados, numa grade de cards com foto (paginado);
-- no topo, o total de próximos e de lançamentos no histórico (do `pagination.total`, sem chamada extra).
+- no topo, o total de próximos e de lançamentos no histórico (do `pagination.total`, sem chamada extra);
+- uma **página de detalhes** por lançamento (`/lancamento/:id`): foto, descrição da missão, ficha técnica e contagem regressiva.
+
+| Endereço                           | Página                                             |
+| ---------------------------------- | -------------------------------------------------- |
+| `/` (ou `/?proximos=2&passados=3`) | página inicial; a página de cada lista fica na URL |
+| `/lancamento/:id`                  | detalhes de um lançamento                          |
+| qualquer outro                     | "Página não encontrada"                            |
 
 Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**.
 
@@ -78,21 +85,26 @@ Para ativar: criar no PostHog um experimento com a flag `hero-image` e a métric
 
 ```
 src/
-├── main.tsx                  ponto de entrada: inicia o analytics e monta o provider
-├── App.tsx                   página única com as 4 seções
+├── main.tsx                  ponto de entrada: inicia o analytics, providers e roteador
+├── router.tsx                rotas: / , /lancamento/:id e "não encontrada"
+├── App.tsx                   molde comum (Outlet, ScrollRestoration, rodapé)
+├── pages/                    HomePage (as 4 seções), LaunchPage (detalhes), NotFoundPage, ErrorPage
 ├── config/env.ts             leitura das variáveis VITE_*
 ├── api/
 │   ├── types.ts              contrato com o backend (Launch, PaginatedLaunches...)
 │   └── client.ts             chamadas HTTP ao backend + ApiError
 ├── hooks/
-│   ├── useLaunches.ts        hooks de dados (React Query) e chaves de cache
+│   ├── useLaunches.ts        hooks de dados (React Query) e chaves de cache; useLaunch(id) reaproveita as listas
+│   ├── usePageParam.ts       página de cada lista guardada na URL
+│   ├── useDocumentTitle.ts   título da aba
 │   └── useNow.ts             relógio para a contagem regressiva
 ├── analytics/
 │   ├── posthog.ts            PostHog: inicialização, nomes de flags/eventos, track()
 │   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
-│   └── hotjar.ts             Hotjar
-├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, React Query
-├── components/               NextLaunchHero, LaunchTimeline, LaunchCard, LaunchDetails, StatsBar, ...
+│   ├── hotjar.ts             Hotjar
+│   └── usePageChangeTracking.ts  avisa o Hotjar das trocas de página
+├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
+├── components/               NextLaunchHero, LaunchTimeline, LaunchCard, LaunchDetailsLink, StatsBar, ...
 └── test/                     setup dos testes e dados de exemplo
 ```
 
@@ -108,29 +120,34 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **CSS Modules**: estilos isolados por componente, sem dependência extra. O tema "mission control" (céu estrelado, desenho do planeta, linha do tempo) é todo feito em CSS, sem imagens nem bibliotecas.
 - **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00", e a contagem regressiva só aparece quando a hora é exata.
 - **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
+- **React Router** para a página de detalhes: endereço próprio (compartilhável), `ScrollRestoration` para voltar ao mesmo ponto da lista. A primeira versão expandia os detalhes dentro do card, o que esticava os cards vizinhos.
+- **Página de detalhes sem chamada extra:** o lançamento já carregado numa lista vira o `initialData` da consulta de detalhe; só um link direto chama `GET /launches/:id`.
+- **Página das listas na URL** (`?proximos=2`), e não em `useState`: sobrevive ao "voltar", ao F5 e a um link copiado.
+- **`vercel.json`** com _rewrite_ para o `index.html`: sem ele, abrir `/lancamento/...` direto daria 404 na Vercel.
 
 ---
 
 ## Testes
 
-41 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+56 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
-- `App.test.tsx`: a página inteira (as 4 seções, troca de página, erro com "Tentar novamente", destaque com e sem imagem).
-- `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado e `?ab=`.
-- `components/LaunchDetails.test.tsx`: abrir envia `launch_details_clicked` uma vez; fechar não envia.
-- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status).
+- `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
+- `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado, `?ab=` e variante lembrada ao voltar à página.
+- `components/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.
+- `hooks/useLaunches.test.ts`: busca de um lançamento no cache das listas.
+- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status, ficha técnica, página da URL).
 
 ---
 
 ## Acessibilidade
 
-Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, botão "Ver detalhes" com `aria-expanded`/`aria-controls`, textos alternativos, foco visível, `prefers-reduced-motion`, status com texto além da cor e layout responsivo.
+Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, links "Ver detalhes" com nome acessível único, um `<h1>` e um título de aba por página, textos alternativos, foco visível, `prefers-reduced-motion`, status com texto além da cor e layout responsivo.
 
 ---
 
 ## Limitações conhecidas
 
-- O pacote final tem ~645 kB (~214 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
+- O pacote final tem ~755 kB (~249 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
 - A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s no esqueleto. Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
-- "Ver detalhes" expande no lugar; não há URL própria por lançamento.
+- Na troca de página, o foco não é movido para o título da página nova (leitores de tela não anunciam a troca sozinhos).
 - As fotos vêm da LL2 e muitas vezes são genéricas (a mesma foto para lançamentos do mesmo foguete e plataforma); por isso mostramos o crédito e não as chamamos de "foto da missão".

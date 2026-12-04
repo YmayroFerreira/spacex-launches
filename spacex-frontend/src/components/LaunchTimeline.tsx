@@ -1,7 +1,7 @@
 import type { Launch } from '../api/types';
 import { formatDayBadge, formatLaunchDate } from '../lib/format';
 import { groupByMonth } from '../lib/timeline';
-import { LaunchDetails } from './LaunchDetails';
+import { LaunchDetailsLink } from './LaunchDetailsLink';
 import styles from './LaunchTimeline.module.css';
 import { StatusBadge } from './StatusBadge';
 
@@ -54,7 +54,7 @@ function TimelineItem({ launch }: { launch: Launch }) {
             .filter(Boolean)
             .join(' · ')}
         </p>
-        <LaunchDetails launch={launch} section="upcoming" />
+        <LaunchDetailsLink launch={launch} section="upcoming" />
       </div>
 
       {launch.thumbnailUrl && <img className={styles.thumbnail} src={launch.thumbnailUrl} alt="" loading="lazy" />}
