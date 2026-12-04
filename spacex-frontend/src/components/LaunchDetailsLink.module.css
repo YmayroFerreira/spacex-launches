@@ -1,17 +1,29 @@
-/* Link com cara de botão "contornado" (pílula azul). */
+/* Link com cara de botão de painel: contornado, monoespaçado e em maiúsculas (o nome acessível não muda). */
 .link {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 999px;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(111 208 255 / 0.45);
+  border-radius: var(--radius-sm);
   color: var(--color-accent);
+  background: rgb(111 208 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: background 150ms;
+  white-space: nowrap;
+  transition:
+    background 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+  align-self: flex-start;
 }
 
 .link:hover {
+  border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  box-shadow: 0 0 16px -4px var(--color-accent-glow);
 }

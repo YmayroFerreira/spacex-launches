@@ -7,6 +7,11 @@ import { afterEach, vi } from 'vitest';
 // a cada troca de página. Nos testes não há o que rolar, então vira "não faz nada".
 window.scrollTo = () => {};
 
+// O jsdom também não desenha em <canvas> (o céu estrelado usa um): sem isto, cada teste
+// imprimiria um aviso "Not implemented". Devolver null é o que um navegador sem canvas faz,
+// e o componente Starfield já sabe lidar com isso.
+HTMLCanvasElement.prototype.getContext = () => null;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

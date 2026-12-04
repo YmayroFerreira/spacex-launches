@@ -7,6 +7,10 @@
 .back {
   align-self: flex-start;
   color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   text-decoration: none;
   transition: color 150ms;
 }
@@ -23,10 +27,12 @@
 
 .title {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 28px rgb(111 208 255 / 0.35);
 }
 
 .lead {

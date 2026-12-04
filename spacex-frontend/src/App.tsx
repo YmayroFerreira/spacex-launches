@@ -1,17 +1,20 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './App.module.css';
 import { usePageChangeTracking } from './analytics/usePageChangeTracking';
+import { Starfield } from './components/Starfield';
 
 /**
  * Molde (layout) comum a todas as páginas. O <Outlet /> é o "buraco" onde o React Router
- * coloca a página da rota atual (inicial, detalhes ou "não encontrada"); o rodapé
- * fica igual em todas.
+ * coloca a página da rota atual (inicial, detalhes ou "não encontrada"); o céu estrelado
+ * e o rodapé ficam iguais em todas.
  */
 export function App() {
   usePageChangeTracking();
 
   return (
     <div className={styles.page}>
+      {/* Fica aqui, e não em cada página: trocar de página não reinicia a animação. */}
+      <Starfield />
       {/* Ao abrir uma página nova, rola para o topo; ao VOLTAR, devolve a rolagem de antes. */}
       <ScrollRestoration />
       <Outlet />

@@ -1,27 +1,45 @@
-/* Estilos globais: variáveis de cor, fundo estrelado e reset mínimo. O resto fica em CSS Modules por componente. */
+/*
+ * Estilos globais do tema "HUD" (painel de nave): variáveis, fontes, fundo e reset mínimo.
+ * O resto fica em CSS Modules por componente; a moldura dos painéis está em styles/hud.module.css.
+ */
+
+/* Fontes servidas pelo próprio site (pacotes Fontsource, licença livre OFL), não pelo Google Fonts:
+   nenhuma requisição a terceiros e nada a declarar sobre privacidade. */
+@import '@fontsource-variable/orbitron';
+@import '@fontsource-variable/space-grotesk';
 
 :root {
-  --color-bg: #05070d;
-  --color-surface: rgb(17 22 35 / 0.78);
-  --color-surface-solid: #111623;
-  --color-surface-raised: #1a2133;
-  --color-border: rgb(255 255 255 / 0.09);
-  --color-text: #e9ecf3;
-  --color-muted: #9aa3b5;
-  --color-accent: #7cc4ff;
-  --color-accent-soft: rgb(124 196 255 / 0.12);
+  --color-bg: #04060c;
+  --color-surface: rgb(13 19 32 / 0.78);
+  --color-surface-solid: #0d1320;
+  --color-surface-raised: #162036;
+  --color-border: rgb(124 196 255 / 0.14);
+  --color-text: #e6edf7;
+  --color-muted: #93a1b8;
+  --color-accent: #6fd0ff;
+  --color-accent-soft: rgb(111 208 255 / 0.12);
+  --color-accent-glow: rgb(111 208 255 / 0.45);
   /* Laranja "chama de foguete": usado com moderação (contagem regressiva, linha do tempo). */
   --color-flame: #ff9b4a;
+  /* Cor das cantoneiras da moldura HUD (os componentes clareiam no :hover). */
+  --hud-line: rgb(111 208 255 / 0.45);
 
-  --radius: 1rem;
+  /* Cantos quase retos: painel de instrumento, não "app de celular". */
+  --radius: 0.375rem;
+  --radius-sm: 0.2rem;
+
+  /* Orbitron só em títulos e números grandes (em texto pequeno ela cansa a leitura). */
+  --font-display: 'Orbitron Variable', 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-body: 'Space Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Rótulos pequenos em fonte monoespaçada, como leituras de telemetria. */
   --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
 
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
   color: var(--color-text);
   /* Sem background aqui de propósito: assim o fundo do body cobre a tela inteira
-     e o céu estrelado (body::before, z-index -1) é pintado por cima dele. */
+     e as camadas fixas (grade e estrelas) ficam por cima dele. */
 }
 
 *,
@@ -33,14 +51,15 @@
 body {
   margin: 0;
   min-height: 100vh;
-  /* Brilho azulado no topo, como a atmosfera vista do espaço. */
-  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(56 98 180 / 0.35), transparent 70%), var(--color-bg);
+  /* Brilho azulado no topo, como a atmosfera da Terra vista do espaço. */
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -15%, rgb(48 110 200 / 0.38), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 110%, rgb(255 155 74 / 0.07), transparent 70%), var(--color-bg);
 }
 
 /*
- * Céu estrelado feito só com CSS (nenhuma imagem para baixar): cada radial-gradient é uma
- * "estrela" de 1–2 px, e o padrão se repete em blocos de tamanhos diferentes para não parecer
- * uma grade. Fica fixo atrás da página (position: fixed) e não captura cliques.
+ * Grade de "visor" bem fraca, que some em direção ao rodapé (mask-image).
+ * As estrelas animadas ficam num <canvas> (components/Starfield.tsx), atrás de tudo.
  */
 body::before {
   content: '';
@@ -49,21 +68,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(1px 1px at 25px 35px, rgb(255 255 255 / 0.7), transparent),
-    radial-gradient(1px 1px at 120px 80px, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1.5px 1.5px at 190px 150px, rgb(255 255 255 / 0.8), transparent),
-    radial-gradient(1px 1px at 60px 170px, rgb(255 255 255 / 0.4), transparent),
-    radial-gradient(1px 1px at 300px 40px, rgb(190 220 255 / 0.6), transparent),
-    radial-gradient(2px 2px at 400px 260px, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1px 1px at 330px 330px, rgb(255 255 255 / 0.6), transparent);
-  background-size:
-    220px 220px,
-    260px 260px,
-    320px 320px,
-    280px 280px,
-    450px 450px,
-    500px 500px,
-    380px 380px;
+    linear-gradient(rgb(111 208 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(111 208 255 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
 }
 
 /* Sem isto, um "display: flex" de um CSS Module venceria o atributo hidden e o elemento continuaria visível. */
@@ -81,13 +89,18 @@ a {
   color: var(--color-accent);
 }
 
+::selection {
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
 button {
   font: inherit;
   padding: 0.45rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: inherit;
-  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-glow);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
   cursor: pointer;
   transition:
     background 150ms,
@@ -100,7 +113,8 @@ button:disabled {
 }
 
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -108,6 +122,7 @@ a:focus-visible {
 /* Depois das regras acima: é o seletor mais específico (o Biome exige essa ordem). */
 button:hover:not(:disabled) {
   border-color: var(--color-accent);
+  background: rgb(111 208 255 / 0.2);
 }
 
 /* Quem pede menos movimento no sistema não vê animações (ex.: o brilho do esqueleto). */

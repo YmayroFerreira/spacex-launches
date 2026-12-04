@@ -6,16 +6,20 @@
   gap: 0.5rem;
 }
 
-/* Primeira / Anterior / Próxima / Última: pílulas como os botões do site. */
+/* Primeira / Anterior / Próxima / Última: teclas de painel, monoespaçadas. */
 .control {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--color-text);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-solid);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   text-decoration: none;
   transition: border-color 150ms;
 }
@@ -48,9 +52,11 @@
   min-width: 2.4rem;
   height: 2.4rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--color-text);
-  font-family: var(--font-mono);
+  background: var(--color-surface-solid);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
@@ -64,6 +70,7 @@
   color: var(--color-bg);
   background: var(--color-accent);
   font-weight: 700;
+  box-shadow: 0 0 16px -2px var(--color-accent-glow);
 }
 
 /* "Página [__] de N [Ir]" (listas com mais de 5 páginas). */
@@ -80,11 +87,11 @@
   width: 4.5rem;
   padding: 0.4rem 0.5rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   background: var(--color-surface-solid);
   font: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   text-align: center;
 }
 

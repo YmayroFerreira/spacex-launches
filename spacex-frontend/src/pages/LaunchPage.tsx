@@ -11,6 +11,7 @@ import { hasPreciseTime } from '../lib/countdown';
 import { formatLaunchDate } from '../lib/format';
 import { launchFacts } from '../lib/launchFacts';
 import { paths } from '../lib/paths';
+import hud from '../styles/hud.module.css';
 import styles from './LaunchPage.module.css';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -112,14 +113,14 @@ function LaunchView({ launch }: { launch: Launch }) {
       {showCountdown && <Countdown date={launch.date} />}
 
       <div className={styles.columns}>
-        <section className={styles.panel}>
+        <section className={`${hud.frame} ${styles.panel}`}>
           <h2 className={styles.panelTitle}>Sobre a missão</h2>
           <p className={styles.description}>
             {launch.mission?.description ?? 'A Launch Library 2 ainda não publicou uma descrição desta missão.'}
           </p>
         </section>
 
-        <section className={styles.panel}>
+        <section className={`${hud.frame} ${styles.panel}`}>
           <h2 className={styles.panelTitle}>Ficha do lançamento</h2>
           <dl className={styles.facts}>
             {facts.map(([term, value]) => (

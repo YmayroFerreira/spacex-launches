@@ -1,33 +1,76 @@
+/*
+ * Selo de status no estilo HUD: ponto aceso + rótulo monoespaçado.
+ * As cores seguem o padrão de status do Astro UXDS, o design system de controle de missão
+ * da Rocket Communications (usado pela Força Espacial dos EUA):
+ * normal (verde), standby (ciano), cautela (amarelo), sério (laranja), crítico (vermelho), desligado (cinza).
+ */
 .badge {
   flex-shrink: 0;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
+/* O "LED": brilha na cor do status. */
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* Confirmado: pronto para lançar (standby do Astro). */
 .go {
-  color: #7cc4ff;
+  color: #2dccff;
 }
 
+/* Sucesso / carga implantada: normal. */
 .success {
-  color: #5fd68a;
+  color: #56f000;
 }
 
+/* Falha: crítico. */
 .failure {
-  color: #ff7a7a;
+  color: #ff3838;
 }
 
+/* Em espera: cautela. */
 .warning {
-  color: #f5c25b;
+  color: #fce83a;
 }
 
+/* Falha parcial: sério (entre cautela e crítico). */
+.serious {
+  color: #ffb302;
+}
+
+/* Em voo: normal, com o LED piscando. */
 .progress {
-  color: #c39bff;
+  color: #56f000;
 }
 
+.progress .dot {
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+/* A definir / a confirmar: desligado. */
 .neutral {
-  color: var(--color-muted);
+  color: #a4abb6;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
 }

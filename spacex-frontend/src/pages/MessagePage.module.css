@@ -10,16 +10,19 @@
 
 .code {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: clamp(3.5rem, 12vw, 6rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   color: var(--color-flame);
+  text-shadow: 0 0 32px rgb(255 155 74 / 0.55);
 }
 
 .title {
   margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.5vw, 2rem);
+  letter-spacing: 0.02em;
 }
 
 .message {
@@ -29,13 +32,30 @@
 }
 
 .action {
-  margin-top: 1rem;
-  padding: 0.55rem 1.25rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(111 208 255 / 0.45);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  background: rgb(111 208 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+  margin-top: 1rem;
 }
 
 .action:hover {
+  border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  box-shadow: 0 0 16px -4px var(--color-accent-glow);
 }

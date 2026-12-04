@@ -1,5 +1,6 @@
 import type { Launch } from '../api/types';
 import { formatLaunchDate } from '../lib/format';
+import hud from '../styles/hud.module.css';
 import styles from './LaunchCard.module.css';
 import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
 import { StatusBadge } from './StatusBadge';
@@ -13,7 +14,7 @@ interface LaunchCardProps {
 /** Card com foto e dados principais de um lançamento. Só exibe: não busca dados. */
 export function LaunchCard({ launch, section }: LaunchCardProps) {
   return (
-    <article className={styles.card}>
+    <article className={`${hud.frame} ${styles.card}`}>
       <figure className={styles.media}>
         {launch.thumbnailUrl ? (
           // alt vazio: a imagem é decorativa, o nome do lançamento já está no texto.

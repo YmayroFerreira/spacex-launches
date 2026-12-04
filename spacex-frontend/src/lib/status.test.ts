@@ -12,6 +12,13 @@ describe('getStatusDisplay', () => {
     );
   });
 
+  it('falha parcial é "sério": entre a cautela (em espera) e o crítico (falha)', () => {
+    expect(
+      getStatusDisplay({ id: 7, name: 'Launch was a Partial Failure', abbrev: 'Partial Failure', description: null })
+        .tone,
+    ).toBe('serious');
+  });
+
   it('usa a sigla original para um status que ainda não conhecemos', () => {
     expect(getStatusDisplay({ id: 99, name: 'Novo status', abbrev: 'New', description: null })).toEqual({
       label: 'New',

@@ -5,9 +5,13 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) * 1.5);
+  border-radius: var(--radius);
   background: var(--color-surface-solid);
-  box-shadow: 0 30px 80px -40px rgb(56 98 180 / 0.6);
+  box-shadow:
+    0 0 0 1px rgb(111 208 255 / 0.05),
+    0 30px 80px -40px rgb(56 140 220 / 0.7);
+  /* Cantoneiras do destaque um pouco maiores e mais acesas que as dos cards. */
+  --hud-line: rgb(111 208 255 / 0.8);
 }
 
 .layout {
@@ -79,30 +83,51 @@
   gap: 0.75rem;
 }
 
+/* "● PRÓXIMO LANÇAMENTO": o ponto pisca devagar, como um indicador de painel ligado. */
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   color: var(--color-accent);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-flame);
+  box-shadow: 0 0 8px var(--color-flame);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .live {
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: #fff;
-  background: #e5484d;
+  background: #ff3838;
+  box-shadow: 0 0 12px rgb(255 56 56 / 0.6);
 }
 
 .name {
   margin: 0;
   font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .meta {
@@ -113,18 +138,26 @@
   color: var(--color-muted);
 }
 
+/* Foguete / local / órbita: separados por um fio, como colunas de um painel. */
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2.5rem;
+  gap: 0.75rem 0;
   margin: 0;
 }
 
+.facts > div {
+  padding: 0 1.75rem 0 0.9rem;
+  border-left: 1px solid var(--color-border);
+}
+
 .facts dt {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin-bottom: 0.15rem;
   color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .facts dd {

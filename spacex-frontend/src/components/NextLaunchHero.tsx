@@ -4,6 +4,7 @@ import type { HeroVariant } from '../analytics/heroVariant';
 import type { Launch } from '../api/types';
 import { hasPreciseTime } from '../lib/countdown';
 import { formatLaunchDate } from '../lib/format';
+import hud from '../styles/hud.module.css';
 import { Countdown } from './Countdown';
 import { LaunchDetailsLink } from './LaunchDetailsLink';
 import styles from './NextLaunchHero.module.css';
@@ -41,7 +42,7 @@ export function NextLaunchHero({ query, variant }: NextLaunchHeroProps) {
   }
 
   return (
-    <section className={styles.hero} aria-label={TITLE} data-variant={variant}>
+    <section className={`${hud.frame} ${styles.hero}`} aria-label={TITLE} data-variant={variant}>
       {content}
     </section>
   );
@@ -63,7 +64,7 @@ function HeroContent({ launch, showImage }: { launch: Launch; showImage: boolean
 
       <div className={styles.info}>
         <div className={styles.eyebrowRow}>
-          <p className={styles.eyebrow}>{TITLE}</p>
+          <p className={`${hud.label} ${styles.eyebrow}`}>{TITLE}</p>
           {launch.webcastLive && <span className={styles.live}>Ao vivo</span>}
         </div>
 

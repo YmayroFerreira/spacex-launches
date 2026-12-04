@@ -19,23 +19,33 @@
   gap: 0.25rem;
 }
 
-/* "Ver todos": pílula contornada, como o "Ver detalhes". */
+/* "Ver todos": o mesmo botão de painel do "Ver detalhes". */
 .seeAll {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 999px;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(111 208 255 / 0.45);
+  border-radius: var(--radius-sm);
   color: var(--color-accent);
+  background: rgb(111 208 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 150ms;
+  transition:
+    background 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
 }
 
 .seeAll:hover {
+  border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  box-shadow: 0 0 16px -4px var(--color-accent-glow);
 }
 
 .empty {
@@ -43,23 +53,26 @@
   color: var(--color-muted);
 }
 
-/* Título com um traço laranja à esquerda, no estilo "painel de controle". */
+/* Título em Orbitron, com um traço laranja aceso à esquerda, no estilo "painel de controle". */
 .title {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .title::before {
   content: '';
-  width: 0.35rem;
-  height: 1.4rem;
-  border-radius: 999px;
+  width: 0.3rem;
+  height: 1.15rem;
+  border-radius: 1px;
   background: var(--color-flame);
+  box-shadow: 0 0 10px rgb(255 155 74 / 0.7);
 }
 
 .subtitle {

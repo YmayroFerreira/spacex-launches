@@ -1,7 +1,7 @@
 import type { Launch } from '../api/types';
 
-/** Cor do selo de status (cada tom vira uma classe CSS). */
-export type StatusTone = 'go' | 'success' | 'failure' | 'warning' | 'progress' | 'neutral';
+/** Cor do selo de status (cada tom vira uma classe CSS; cores do padrão Astro UXDS). */
+export type StatusTone = 'go' | 'success' | 'failure' | 'warning' | 'serious' | 'progress' | 'neutral';
 
 interface StatusDisplay {
   label: string;
@@ -19,7 +19,7 @@ const STATUS_BY_ID: Record<number, StatusDisplay> = {
   4: { label: 'Falha', tone: 'failure' }, // Launch Failure
   5: { label: 'Em espera', tone: 'warning' }, // On Hold
   6: { label: 'Em voo', tone: 'progress' }, // Launch in Flight
-  7: { label: 'Falha parcial', tone: 'warning' }, // Launch was a Partial Failure
+  7: { label: 'Falha parcial', tone: 'serious' }, // Launch was a Partial Failure
   8: { label: 'A confirmar', tone: 'neutral' }, // To Be Confirmed
   9: { label: 'Carga implantada', tone: 'success' }, // Payload Deployed
 };

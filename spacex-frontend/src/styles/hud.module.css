@@ -1,0 +1,45 @@
+/*
+ * Peças visuais do tema HUD, reaproveitadas por vários componentes.
+ * Uso no TSX: className={`${hud.frame} ${styles.card}`}.
+ */
+
+/*
+ * Moldura de painel: cantoneiras (um "L") nos quatro cantos, como num visor de nave.
+ * Fica no ::after, por cima do conteúdo (inclusive de fotos), sem capturar cliques.
+ * São 8 degradês de cor sólida, 2 traços por canto: nenhuma imagem para baixar.
+ * A cor vem da variável --hud-line, que o componente pode trocar (ex.: no :hover).
+ * Atenção: quem usa .frame não pode usar o próprio ::after para outra coisa.
+ */
+.frame {
+  position: relative;
+}
+
+.frame::after {
+  --size: 0.85rem;
+  --thickness: 2px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--hud-line) 0 0) top left / var(--size) var(--thickness),
+    linear-gradient(var(--hud-line) 0 0) top left / var(--thickness) var(--size),
+    linear-gradient(var(--hud-line) 0 0) top right / var(--size) var(--thickness),
+    linear-gradient(var(--hud-line) 0 0) top right / var(--thickness) var(--size),
+    linear-gradient(var(--hud-line) 0 0) bottom left / var(--size) var(--thickness),
+    linear-gradient(var(--hud-line) 0 0) bottom left / var(--thickness) var(--size),
+    linear-gradient(var(--hud-line) 0 0) bottom right / var(--size) var(--thickness),
+    linear-gradient(var(--hud-line) 0 0) bottom right / var(--thickness) var(--size);
+  background-repeat: no-repeat;
+}
+
+/* Rótulo pequeno de "telemetria": monoespaçado, maiúsculo e espaçado. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

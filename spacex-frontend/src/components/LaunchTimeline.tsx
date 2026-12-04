@@ -1,6 +1,7 @@
 import type { Launch } from '../api/types';
 import { formatDayBadge, formatLaunchDate } from '../lib/format';
 import { groupByPeriod } from '../lib/timeline';
+import hud from '../styles/hud.module.css';
 import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
 import styles from './LaunchTimeline.module.css';
 import { StatusBadge } from './StatusBadge';
@@ -38,7 +39,7 @@ function TimelineItem({ launch, section }: { launch: Launch; section: LaunchSect
   const day = formatDayBadge(launch.date, launch.datePrecision);
 
   return (
-    <article className={styles.item}>
+    <article className={`${hud.frame} ${styles.item}`}>
       <time className={styles.day} dateTime={launch.date}>
         {day ? (
           <>
