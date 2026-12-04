@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="favicon-title">
+  <title id="favicon-title">Foguete</title>
+  <rect width="32" height="32" rx="7" fill="#0b0d12"/>
+  <path d="M16 4c4 3 6 8 6 13l-2 4h-8l-2-4c0-5 2-10 6-13z" fill="#e8eaf0"/>
+  <circle cx="16" cy="13" r="2.5" fill="#0b0d12"/>
+  <path d="M10 17l-3 5 4-1zM22 17l3 5-4-1z" fill="#9aa3b5"/>
+  <path d="M13.5 22h5l-2.5 6z" fill="#f59e0b"/>
+</svg>
