@@ -132,3 +132,41 @@ describe('GET /', () => {
     expect(response.json().endpoints).toHaveProperty('next', '/launches/next');
   });
 });
+
+describe('GET /launches/:id', () => {
+  it('devolve o lançamento no formato da API', async () => {
+    const { app } = await setup();
+
+    const response = await app.inject({ method: 'GET', url: '/launches/5591cfa3-6336-41ab-a37a-7c57aa28ab5f' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data).toMatchObject({
+      id: '5591cfa3-6336-41ab-a37a-7c57aa28ab5f',
+      name: 'Falcon 9 Block 5 | NROL-132',
+    });
+  });
+
+  it('id que não é UUID: 400, sem chamar a LL2', async () => {
+    const { app, client } = await setup();
+
+    const response = await app.inject({ method: 'GET', url: '/launches/abc' });
+
+    expect(response.statusCode).toBe(400);
+    expect(client.getLaunch).not.toHaveBeenCalled();
+  });
+
+  it('lançamento inexistente: 404', async () => {
+    const { app } = await setup();
+
+    const response = await app.inject({ method: 'GET', url: '/launches/00000000-0000-4000-8000-000000000000' });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: 'Not Found', message: 'Lançamento da SpaceX não encontrado' });
+  });
+
+  it('as rotas fixas continuam funcionando (/launches/next não é tratado como id)', async () => {
+    const { app } = await setup();
+    const response = await app.inject({ method: 'GET', url: '/launches/next' });
+    expect(response.statusCode).toBe(200);
+  });
+});

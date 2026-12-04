@@ -10,6 +10,7 @@ export const rootRoutes: FastifyPluginAsync = async (app) => {
       latest: '/launches/latest',
       upcoming: '/launches/upcoming?page=1',
       past: '/launches/past?page=1',
+      byId: '/launches/{id}',
       health: '/health',
     },
   }));

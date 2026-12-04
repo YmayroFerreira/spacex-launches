@@ -90,3 +90,39 @@ describe('createLaunchesService', () => {
     await expect(service.getNext()).rejects.toBeInstanceOf(NotFoundError);
   });
 });
+
+describe('createLaunchesService.getById', () => {
+  const listedId = () => first(upcomingFixture.results).id;
+  const unknownId = '00000000-0000-4000-8000-000000000000';
+
+  it('lançamento que veio numa lista é respondido sem chamar a LL2', async () => {
+    const { service, client } = setup();
+    await service.getUpcoming({ page: 1 });
+
+    const launch = await service.getById(listedId());
+
+    expect(launch.name).toBe(first(upcomingFixture.results).name);
+    expect(client.getLaunch).not.toHaveBeenCalled();
+  });
+
+  it('fora do cache, busca na LL2 uma vez e guarda', async () => {
+    const { service, client } = setup();
+
+    await service.getById(listedId());
+    await service.getById(listedId());
+
+    expect(client.getLaunch).toHaveBeenCalledTimes(1);
+  });
+
+  it('id inexistente: 404, e a repetição não gasta outra requisição da LL2 até o cache vencer', async () => {
+    const { service, client, advance } = setup();
+
+    await expect(service.getById(unknownId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.getById(unknownId)).rejects.toBeInstanceOf(NotFoundError);
+    expect(client.getLaunch).toHaveBeenCalledTimes(1);
+
+    advance(60_001);
+    await expect(service.getById(unknownId)).rejects.toBeInstanceOf(NotFoundError);
+    expect(client.getLaunch).toHaveBeenCalledTimes(2);
+  });
+});

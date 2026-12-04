@@ -13,6 +13,12 @@ const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
 });
 
+// Os ids da LL2 são UUIDs. Validar aqui recusa (400) qualquer outra coisa antes de chegar à LL2,
+// o que também impede montar URLs estranhas com o id.
+const idParamsSchema = z.object({
+  id: z.uuid(),
+});
+
 export interface LaunchesRoutesOptions {
   service: LaunchesService;
 }
@@ -33,4 +39,11 @@ export const launchesRoutes: FastifyPluginAsync<LaunchesRoutesOptions> = async (
   app.get('/upcoming', async (request) => service.getUpcoming(pageQuerySchema.parse(request.query)));
 
   app.get('/past', async (request) => service.getPast(pageQuerySchema.parse(request.query)));
+
+  // Rota com parâmetro: o Fastify dá prioridade às rotas fixas acima (/next, /latest...),
+  // então "/launches/next" nunca é confundido com um id.
+  app.get('/:id', async (request) => {
+    const { id } = idParamsSchema.parse(request.params);
+    return { data: await service.getById(id) };
+  });
 };

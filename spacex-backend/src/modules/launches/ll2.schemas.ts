@@ -8,10 +8,12 @@ import { z } from 'zod';
  * sem derrubar a página inteira.
  */
 
-const ll2LaunchSchema = z.object({
+export const ll2LaunchSchema = z.object({
   id: z.string(),
   name: z.string(),
   net: z.string(),
+  // Quem opera o lançamento. Usado na rota de detalhe para confirmar que é da SpaceX.
+  launch_service_provider: z.object({ id: z.number() }).nullish(),
   net_precision: z.object({ name: z.string() }).nullish(),
   window_start: z.string().nullish(),
   window_end: z.string().nullish(),

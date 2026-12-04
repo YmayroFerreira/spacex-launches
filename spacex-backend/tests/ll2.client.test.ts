@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { UpstreamError } from '../src/lib/errors.js';
+import { NotFoundError, UpstreamError } from '../src/lib/errors.js';
 import { createLl2Client } from '../src/modules/launches/ll2.client.js';
 import { loadFixture } from './helpers.js';
 
@@ -87,5 +87,31 @@ describe('createLl2Client', () => {
       statusCode: 502,
       message: 'Não foi possível conectar à Launch Library 2',
     });
+  });
+});
+
+describe('createLl2Client.getLaunch', () => {
+  const spacexLaunch = () => (loadFixture('ll2-upcoming.json') as { results: unknown[] }).results[0];
+
+  it('busca um lançamento pelo id, no modo normal', async () => {
+    const { client, requestedUrl } = setup(async () => jsonResponse(spacexLaunch()));
+
+    const launch = await client.getLaunch('5591cfa3-6336-41ab-a37a-7c57aa28ab5f');
+
+    const url = requestedUrl();
+    expect(url.pathname).toBe('/2.3.0/launches/5591cfa3-6336-41ab-a37a-7c57aa28ab5f/');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ mode: 'normal' });
+    expect(launch.name).toBe('Falcon 9 Block 5 | NROL-132');
+  });
+
+  it('404 da LL2 vira NotFoundError', async () => {
+    const { client } = setup(async () => jsonResponse({ detail: 'Not found.' }, 404));
+    await expect(client.getLaunch('00000000-0000-4000-8000-000000000000')).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('lançamento de outra empresa vira NotFoundError (a busca por id não filtra pela SpaceX)', async () => {
+    const other = { ...(spacexLaunch() as object), launch_service_provider: { id: 999 } };
+    const { client } = setup(async () => jsonResponse(other));
+    await expect(client.getLaunch('5591cfa3-6336-41ab-a37a-7c57aa28ab5f')).rejects.toBeInstanceOf(NotFoundError);
   });
 });

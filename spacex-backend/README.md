@@ -42,10 +42,13 @@ npm run dev            # http://localhost:3333
 | `GET /launches/latest`          | `{ data: Launch }`               |
 | `GET /launches/upcoming?page=1` | `{ data: Launch[], pagination }` |
 | `GET /launches/past?page=1`     | `{ data: Launch[], pagination }` |
+| `GET /launches/{id}`            | `{ data: Launch }`               |
 | `GET /health`                   | `{ status: "ok", uptime }`       |
 | `GET /`                         | lista das rotas                  |
 
 `page` começa em 1 (padrão 1). O tamanho da página é **fixo em 10**, definido pelo servidor; `?limit` é ignorado (motivo em "Cache" abaixo).
+
+`GET /launches/{id}` não é pedido no desafio: serve à página de detalhes do frontend quando ela é aberta por link direto. O `id` é o UUID da LL2 (o mesmo das listas); fora desse formato → 400; inexistente ou de outra empresa → 404. Para não gastar a cota da LL2, todo lançamento que vem numa lista já fica em cache pelo id, e um id inexistente é lembrado pelo mesmo TTL do cache.
 
 ### Exemplo
 
@@ -173,7 +176,7 @@ Valores inválidos impedem a aplicação de subir, com mensagem indicando a vari
 
 ## Testes
 
-46 testes (Vitest), ~99% de cobertura de linhas, nenhum acessa a internet.
+56 testes (Vitest), ~98% de cobertura de linhas, nenhum acessa a internet.
 
 - **Fixtures reais:** `tests/fixtures/` contém respostas reais da LL2, reduzidas.
 - **Injeção de dependência:** `fetch` falso para o client, client falso para o service, service montado com client falso para as rotas (`app.inject`).
@@ -202,3 +205,4 @@ O CI (`.github/workflows/backend.yml`) roda tipos, lint, testes e build a cada p
 - Cache não compartilhado entre instâncias → Redis, se escalar.
 - Sem URL de transmissão: em `mode=normal` a LL2 devolve `vid_urls` vazio; exigiria `mode=detailed` ou consultas por lançamento.
 - Documentação interativa (OpenAPI/Swagger) não implementada.
+- `GET /launches/{id}` com UUIDs válidos e sempre diferentes, fora do cache, gasta uma requisição da LL2 cada; um limite por IP mais apertado nessa rota fecharia a brecha.

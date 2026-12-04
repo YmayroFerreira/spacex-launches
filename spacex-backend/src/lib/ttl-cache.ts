@@ -81,7 +81,11 @@ export class TtlCache<T> {
     return this.entries.size;
   }
 
-  private set(key: string, value: T): void {
+  /**
+   * Grava um valor direto no cache, sem passar pelo loader. Usado para "pré-aquecer" o cache:
+   * ao buscar uma página, o service já guarda cada lançamento dela pelo id.
+   */
+  set(key: string, value: T): void {
     // Apaga antes de inserir para a chave ir para o fim da ordem de inserção do Map.
     this.entries.delete(key);
     this.entries.set(key, { value, expiresAt: this.now() + this.ttlMs });
