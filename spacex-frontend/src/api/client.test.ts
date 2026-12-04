@@ -19,12 +19,12 @@ describe('createApiClient', () => {
     expect(launch.name).toBe(nextLaunch.name);
   });
 
-  it('envia página e limite na URL das listas', async () => {
+  it('envia só a página na URL das listas (o tamanho é definido pelo backend)', async () => {
     const { client, requestedUrl } = setup(async () => jsonResponse(page([nextLaunch])));
 
-    const result = await client.getPastLaunches({ page: 3, limit: 5 });
+    const result = await client.getPastLaunches(3);
 
-    expect(requestedUrl()).toBe('http://api.test/launches/past?page=3&limit=5');
+    expect(requestedUrl()).toBe('http://api.test/launches/past?page=3');
     expect(result.data).toHaveLength(1);
   });
 
@@ -53,7 +53,7 @@ describe('createApiClient', () => {
       throw new TypeError('Failed to fetch');
     });
 
-    await expect(client.getUpcomingLaunches({ page: 1, limit: 10 })).rejects.toMatchObject({
+    await expect(client.getUpcomingLaunches(1)).rejects.toMatchObject({
       status: 0,
       message: expect.stringContaining('backend está rodando'),
     });

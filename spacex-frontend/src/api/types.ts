@@ -52,11 +52,6 @@ export interface PaginatedLaunches {
   pagination: Pagination;
 }
 
-export interface PageParams {
-  page: number;
-  limit: number;
-}
-
 /** Formato dos erros da API: { error, message }. */
 export interface ApiErrorBody {
   error: string;

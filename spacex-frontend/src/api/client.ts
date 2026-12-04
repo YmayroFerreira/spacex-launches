@@ -1,5 +1,5 @@
 import { env } from '../config/env';
-import type { ApiErrorBody, Launch, PageParams, PaginatedLaunches } from './types';
+import type { ApiErrorBody, Launch, PaginatedLaunches } from './types';
 
 /**
  * Cliente HTTP do spacex-backend.
@@ -44,8 +44,6 @@ export function createApiClient(baseUrl: string, fetchFn: typeof fetch = (...arg
     return body as T;
   }
 
-  const pageQuery = ({ page, limit }: PageParams) => new URLSearchParams({ page: String(page), limit: String(limit) });
-
   return {
     getNextLaunch: (signal?: AbortSignal) =>
       request<{ data: Launch }>('/launches/next', signal).then((response) => response.data),
@@ -53,11 +51,12 @@ export function createApiClient(baseUrl: string, fetchFn: typeof fetch = (...arg
     getLatestLaunch: (signal?: AbortSignal) =>
       request<{ data: Launch }>('/launches/latest', signal).then((response) => response.data),
 
-    getUpcomingLaunches: (params: PageParams, signal?: AbortSignal) =>
-      request<PaginatedLaunches>(`/launches/upcoming?${pageQuery(params)}`, signal),
+    // O tamanho da página é definido pelo backend; o frontend só escolhe qual página quer.
+    getUpcomingLaunches: (page: number, signal?: AbortSignal) =>
+      request<PaginatedLaunches>(`/launches/upcoming?page=${page}`, signal),
 
-    getPastLaunches: (params: PageParams, signal?: AbortSignal) =>
-      request<PaginatedLaunches>(`/launches/past?${pageQuery(params)}`, signal),
+    getPastLaunches: (page: number, signal?: AbortSignal) =>
+      request<PaginatedLaunches>(`/launches/past?page=${page}`, signal),
   };
 }
 

@@ -73,10 +73,7 @@ describe('App', () => {
 
     expect(await within(upcoming).findByText('Upcoming página 2')).toBeInTheDocument();
     expect(within(upcoming).getByText('Página 2 de 3')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/launches/upcoming?page=2&limit=10'),
-      expect.anything(),
-    );
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/launches/upcoming?page=2'), expect.anything());
   });
 
   it('mostra a mensagem de erro da API e permite tentar de novo', async () => {
