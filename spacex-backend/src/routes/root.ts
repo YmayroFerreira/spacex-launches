@@ -8,8 +8,8 @@ export const rootRoutes: FastifyPluginAsync = async (app) => {
     endpoints: {
       next: '/launches/next',
       latest: '/launches/latest',
-      upcoming: '/launches/upcoming?page=1&limit=10',
-      past: '/launches/past?page=1&limit=10',
+      upcoming: '/launches/upcoming?page=1',
+      past: '/launches/past?page=1',
       health: '/health',
     },
   }));

@@ -10,12 +10,19 @@ import type { Ll2Client } from './ll2.client.js';
  * podem passar um client falso e nunca chamar a LL2 de verdade.
  */
 
-export const DEFAULT_PAGE_SIZE = 10;
-export const MAX_PAGE_SIZE = 50;
+/**
+ * Tamanho de página FIXO, definido pelo servidor (o cliente só escolhe a página).
+ *
+ * Por quê: a chave do cache passa a depender só do tipo e da página. Se o cliente
+ * escolhesse o tamanho, cada combinação de page+limit seria uma chave nova e uma
+ * requisição nova à LL2 (que só permite 15 por hora). Com o tamanho fixo:
+ * - /next e /latest reaproveitam a página 1 das listas;
+ * - variar o tamanho de propósito não gasta a cota da LL2.
+ */
+export const PAGE_SIZE = 10;
 
 export interface PageRequest {
   page: number;
-  limit: number;
 }
 
 export interface LaunchesService {
@@ -60,32 +67,32 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
   // sem gastar uma requisição da LL2.
   const knownTotals = new Map<Kind, number>();
 
-  async function getPage(kind: Kind, { page, limit }: PageRequest): Promise<PaginatedLaunches> {
+  async function getPage(kind: Kind, { page }: PageRequest): Promise<PaginatedLaunches> {
     const knownTotal = knownTotals.get(kind);
-    if (knownTotal !== undefined && page > 1 && (page - 1) * limit >= knownTotal) {
-      return paginate([], knownTotal, page, limit);
+    if (knownTotal !== undefined && page > 1 && (page - 1) * PAGE_SIZE >= knownTotal) {
+      return paginate([], knownTotal, page);
     }
 
-    const offset = (page - 1) * limit;
-    const key = `${kind}:limit=${limit}:offset=${offset}`;
+    const offset = (page - 1) * PAGE_SIZE;
+    const key = `${kind}:page=${page}`;
 
     const { launches, total } = await cache.getOrLoad(key, async () => {
-      logger?.info({ kind, limit, offset }, 'Cache vazio ou vencido; buscando na Launch Library 2');
-      const query = { limit, offset };
+      logger?.info({ kind, page, offset }, 'Cache vazio ou vencido; buscando na Launch Library 2');
+      const query = { limit: PAGE_SIZE, offset };
       const response = kind === 'upcoming' ? await client.getUpcoming(query) : await client.getPrevious(query);
       return { launches: response.results.map(toLaunch), total: response.count };
     });
 
     knownTotals.set(kind, total);
-    return paginate(launches, total, page, limit);
+    return paginate(launches, total, page);
   }
 
   /**
-   * Próximo e último reaproveitam a primeira página padrão das listas,
-   * que provavelmente já está no cache porque o frontend também a pede.
+   * Próximo e último são o 1º item da página 1 das listas. Como o tamanho da página
+   * é fixo, essa página é a mesma que o frontend pede: uma única busca na LL2 serve aos dois.
    */
   async function getFirst(kind: Kind, notFoundMessage: string): Promise<Launch> {
-    const { data } = await getPage(kind, { page: 1, limit: DEFAULT_PAGE_SIZE });
+    const { data } = await getPage(kind, { page: 1 });
     const first = data[0];
     if (!first) {
       throw new NotFoundError(notFoundMessage);
@@ -101,13 +108,13 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
   };
 }
 
-function paginate(data: Launch[], total: number, page: number, limit: number): PaginatedLaunches {
-  const totalPages = Math.ceil(total / limit);
+function paginate(data: Launch[], total: number, page: number): PaginatedLaunches {
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   return {
     data,
     pagination: {
       page,
-      limit,
+      limit: PAGE_SIZE,
       total,
       totalPages,
       hasNextPage: page < totalPages,

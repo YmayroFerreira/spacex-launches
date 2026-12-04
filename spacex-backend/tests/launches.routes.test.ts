@@ -42,14 +42,31 @@ describe('rotas /launches', () => {
   it('GET /launches/upcoming devolve lista paginada', async () => {
     const { app, client } = await setup();
 
-    const response = await app.inject({ method: 'GET', url: '/launches/upcoming?page=2&limit=5' });
+    const response = await app.inject({ method: 'GET', url: '/launches/upcoming?page=2' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json().pagination).toMatchObject({ page: 2, limit: 5, total: 136 });
-    expect(client.getUpcoming).toHaveBeenCalledWith({ limit: 5, offset: 5 });
+    expect(response.json().pagination).toMatchObject({ page: 2, limit: 10, total: 136, totalPages: 14 });
+    expect(client.getUpcoming).toHaveBeenCalledWith({ limit: 10, offset: 10 });
   });
 
-  it('GET /launches/past usa página 1 e limite 10 por padrão', async () => {
+  it('ignora ?limit: o tamanho é fixo e variar o limit não gera chamadas novas à LL2', async () => {
+    const { app, client } = await setup();
+
+    const responses = await Promise.all(
+      ['/launches/upcoming?limit=1', '/launches/upcoming?limit=2', '/launches/upcoming?page=1&limit=50'].map((url) =>
+        app.inject({ method: 'GET', url }),
+      ),
+    );
+    await app.inject({ method: 'GET', url: '/launches/next' });
+
+    for (const response of responses) {
+      expect(response.statusCode).toBe(200);
+      expect(response.json().pagination.limit).toBe(10);
+    }
+    expect(client.getUpcoming).toHaveBeenCalledTimes(1);
+  });
+
+  it('GET /launches/past usa a página 1 por padrão', async () => {
     const { app, client } = await setup();
 
     const response = await app.inject({ method: 'GET', url: '/launches/past' });
@@ -60,8 +77,8 @@ describe('rotas /launches', () => {
 
   it.each([
     ['page=0', 'page'],
+    ['page=-1', 'page'],
     ['page=abc', 'page'],
-    ['limit=999', 'limit'],
   ])('responde 400 para parâmetro inválido (%s)', async (query, field) => {
     const { app } = await setup();
 

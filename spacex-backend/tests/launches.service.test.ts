@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NotFoundError, UpstreamError } from '../src/lib/errors.js';
-import { createLaunchesService } from '../src/modules/launches/launches.service.js';
+import { createLaunchesService, PAGE_SIZE } from '../src/modules/launches/launches.service.js';
 import { createFakeClient, emptyPage, first, previousFixture, upcomingFixture } from './helpers.js';
 
 function setup(client = createFakeClient()) {
@@ -26,17 +26,17 @@ describe('createLaunchesService', () => {
     expect(launch.name).toBe(first(previousFixture.results).name);
   });
 
-  it('converte página e limite em offset para a LL2', async () => {
+  it('converte a página em offset, com tamanho fixo de 10', async () => {
     const { service, client } = setup();
 
-    const result = await service.getUpcoming({ page: 3, limit: 5 });
+    const result = await service.getUpcoming({ page: 3 });
 
-    expect(client.getUpcoming).toHaveBeenCalledWith({ limit: 5, offset: 10 });
+    expect(client.getUpcoming).toHaveBeenCalledWith({ limit: PAGE_SIZE, offset: 20 });
     expect(result.pagination).toEqual({
       page: 3,
-      limit: 5,
+      limit: 10,
       total: 136,
-      totalPages: 28,
+      totalPages: 14,
       hasNextPage: true,
       hasPreviousPage: true,
     });
@@ -45,9 +45,9 @@ describe('createLaunchesService', () => {
   it('reaproveita o cache: lista e próximo lançamento geram uma única chamada à LL2', async () => {
     const { service, client } = setup();
 
-    await service.getUpcoming({ page: 1, limit: 10 });
+    await service.getUpcoming({ page: 1 });
     await service.getNext();
-    await service.getUpcoming({ page: 1, limit: 10 });
+    await service.getUpcoming({ page: 1 });
 
     expect(client.getUpcoming).toHaveBeenCalledTimes(1);
   });
@@ -76,8 +76,8 @@ describe('createLaunchesService', () => {
   it('responde página além do fim sem chamar a LL2', async () => {
     const { service, client } = setup();
 
-    await service.getPast({ page: 1, limit: 10 }); // descobre que o total é 752
-    const result = await service.getPast({ page: 999, limit: 10 });
+    await service.getPast({ page: 1 }); // descobre que o total é 752
+    const result = await service.getPast({ page: 999 });
 
     expect(result.data).toEqual([]);
     expect(result.pagination).toMatchObject({ total: 752, hasNextPage: false });

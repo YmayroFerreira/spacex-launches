@@ -1,15 +1,16 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { DEFAULT_PAGE_SIZE, type LaunchesService, MAX_PAGE_SIZE } from './launches.service.js';
+import type { LaunchesService } from './launches.service.js';
 
 /**
  * Camada HTTP: lê e valida a requisição, chama o service e responde.
  * Não tem regra de negócio. Erros sobem para o tratador global em app.ts.
  */
 
+// Só a página é aceita. O tamanho é fixo no servidor (PAGE_SIZE no service);
+// outros parâmetros, como ?limit, são ignorados (o Zod descarta chaves desconhecidas).
 const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
 });
 
 export interface LaunchesRoutesOptions {

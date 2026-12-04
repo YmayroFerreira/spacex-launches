@@ -36,20 +36,20 @@ npm run dev            # http://localhost:3333
 
 ## Endpoints
 
-| Método e rota                            | Resposta                         |
-| ---------------------------------------- | -------------------------------- |
-| `GET /launches/next`                     | `{ data: Launch }`               |
-| `GET /launches/latest`                   | `{ data: Launch }`               |
-| `GET /launches/upcoming?page=1&limit=10` | `{ data: Launch[], pagination }` |
-| `GET /launches/past?page=1&limit=10`     | `{ data: Launch[], pagination }` |
-| `GET /health`                            | `{ status: "ok", uptime }`       |
-| `GET /`                                  | lista das rotas                  |
+| Método e rota                   | Resposta                         |
+| ------------------------------- | -------------------------------- |
+| `GET /launches/next`            | `{ data: Launch }`               |
+| `GET /launches/latest`          | `{ data: Launch }`               |
+| `GET /launches/upcoming?page=1` | `{ data: Launch[], pagination }` |
+| `GET /launches/past?page=1`     | `{ data: Launch[], pagination }` |
+| `GET /health`                   | `{ status: "ok", uptime }`       |
+| `GET /`                         | lista das rotas                  |
 
-`page` começa em 1 (padrão 1); `limit` vai de 1 a 50 (padrão 10).
+`page` começa em 1 (padrão 1). O tamanho da página é **fixo em 10**, definido pelo servidor; `?limit` é ignorado (motivo em "Cache" abaixo).
 
 ### Exemplo
 
-`GET /launches/upcoming?limit=1`
+`GET /launches/upcoming?page=1` (trecho: só o 1º dos 10 itens)
 
 ```json
 {
@@ -79,9 +79,9 @@ npm run dev            # http://localhost:3333
   ],
   "pagination": {
     "page": 1,
-    "limit": 1,
+    "limit": 10,
     "total": 136,
-    "totalPages": 136,
+    "totalPages": 14,
     "hasNextPage": true,
     "hasPreviousPage": false
   }
@@ -94,7 +94,7 @@ Todos os erros têm o formato `{ "error": string, "message": string }`.
 
 | Status | Quando                                                                                |
 | ------ | ------------------------------------------------------------------------------------- |
-| 400    | `page`/`limit` inválidos (inclui `issues` com o campo e o motivo)                     |
+| 400    | `page` inválido (inclui `issues` com o campo e o motivo)                              |
 | 404    | não há lançamento para `/next` ou `/latest`                                           |
 | 429    | limite de requisições por IP da nossa API excedido                                    |
 | 502    | a LL2 falhou, demorou demais ou respondeu fora do formato esperado, e não havia cache |
@@ -136,16 +136,16 @@ Fluxo de uma requisição: **routes → service → (cache) → client → LL2**
 
 A LL2 gratuita aceita ~15 requisições por hora. Para respeitar isso:
 
-1. **Cache em memória com TTL** (10 min por padrão) por lista + `limit` + `offset`.
+1. **Cache em memória com TTL** (10 min por padrão) por lista + página.
 2. **Uma busca só para chamadas simultâneas:** requisições que chegam juntas com o cache vazio compartilham a mesma chamada à LL2.
 3. **Stale-if-error:** se a LL2 falhar e houver dado vencido, ele é devolvido em vez de um erro.
-4. **`/next` e `/latest` reaproveitam a primeira página** das listas (com `limit=10`), sem chamadas próprias.
+4. **Tamanho de página fixo (10), definido pelo servidor:** `/next` e `/latest` reaproveitam a página 1 das listas, e variar o tamanho não gera chamadas novas à LL2.
 5. **Página além do fim** é respondida sem consultar a LL2.
 6. **Rate limit por IP** (100 req/min por padrão) protege a API contra excesso de tráfego.
 
 Medição com a LL2 real: 6 chamadas repetidas à API geraram 2 à LL2 (a primeira levou ~2s, as seguintes ~3ms).
 
-**Limitação conhecida:** a chave do cache inclui o `limit`, então combinações diferentes de `page`/`limit` geram chamadas diferentes à LL2. Com 15 combinações distintas, a cota da hora se esgota, e o rate limit por IP (por minuto) não impede isso. A correção planejada é buscar a LL2 em **blocos fixos de 100** e recortar localmente: a base inteira (~890 lançamentos) caberia em 10 requisições, dentro da cota.
+**Por que o tamanho da página é fixo:** quando o cliente escolhia o `limit`, cada combinação de `page`/`limit` era uma chave de cache diferente, e 15 combinações bastavam para esgotar a cota da LL2 (o rate limit por IP, por minuto, não impedia isso). Fixar o tamanho no servidor resolveu com pouco código. Risco restante: percorrer de propósito muitas páginas diferentes. A evolução seria buscar a LL2 em blocos de 100 e recortar localmente; a base inteira (~890 lançamentos) caberia em 10 requisições.
 
 O cache é em memória porque a API roda numa instância só. Com várias instâncias, ele seria trocado por Redis; a troca ficaria isolada em `TtlCache`.
 
@@ -172,7 +172,7 @@ Valores inválidos impedem a aplicação de subir, com mensagem indicando a vari
 
 ## Testes
 
-45 testes (Vitest), ~99% de cobertura de linhas, nenhum acessa a internet.
+46 testes (Vitest), ~99% de cobertura de linhas, nenhum acessa a internet.
 
 - **Fixtures reais:** `tests/fixtures/` contém respostas reais da LL2, reduzidas.
 - **Injeção de dependência:** `fetch` falso para o client, client falso para o service, service montado com client falso para as rotas (`app.inject`).
