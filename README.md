@@ -38,3 +38,14 @@ npm run dev
 ```
 
 Detalhes de cada parte, decisões e limitações estão nos READMEs de [`spacex-backend`](spacex-backend/README.md) e [`spacex-frontend`](spacex-frontend/README.md).
+
+## Deploy
+
+| Parte | Onde | Configuração |
+|---|---|---|
+| Backend | [Render](https://render.com) (plano gratuito) | [`render.yaml`](render.yaml): Blueprint com a pasta do serviço, build, `/health` e variáveis |
+| Frontend | [Vercel](https://vercel.com) | [`spacex-frontend/vercel.json`](spacex-frontend/vercel.json) + variáveis `VITE_*` no painel |
+
+- Cada plataforma só publica quando a pasta dela muda: o Render usa o `rootDir`, e a Vercel pula o build (`ignoreCommand`) quando o commit não mexe no frontend.
+- O Render só publica depois que o CI do GitHub passa (`autoDeployTrigger: checksPass`).
+- **Plano gratuito do Render:** o serviço "dorme" após 15 minutos sem acesso, e a primeira requisição depois disso leva cerca de 1 minuto. O cache fica na memória, então também recomeça vazio.
