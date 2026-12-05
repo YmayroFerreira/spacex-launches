@@ -38,12 +38,3 @@ npm run dev
 ```
 
 Detalhes de cada parte, decisões e limitações estão nos READMEs de [`spacex-backend`](spacex-backend/README.md) e [`spacex-frontend`](spacex-frontend/README.md).
-
-## Status
-
-- [x] Backend: 4 rotas + busca por id, cache, tratamento de erros, limite por IP, testes, CI
-- [x] Frontend: as 4 informações, destaque com contagem regressiva, páginas "Ver todos" com paginação na URL, página de detalhes de cada lançamento, testes, CI
-- [x] Teste A/B com PostHog (flag `hero-image`, métrica `launch_details_clicked`); ativa ao configurar a chave
-- [x] Bônus: Hotjar (ativa ao configurar o Site ID)
-- [ ] Bônus: deploy
-- [ ] Bônus: compilado dos dados do PostHog e do Hotjar
