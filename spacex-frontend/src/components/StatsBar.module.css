@@ -35,6 +35,16 @@
   text-shadow: 0 0 14px var(--color-accent-glow);
 }
 
+.pending {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
 /* Celular: os dois números lado a lado, com a mesma largura (o rótulo quebra em duas linhas). */
 @media (max-width: 40rem) {
   .stats {

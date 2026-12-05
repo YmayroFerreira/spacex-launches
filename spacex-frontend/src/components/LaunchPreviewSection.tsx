@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { PaginatedLaunches } from '../api/types';
 import type { LaunchSection } from './LaunchDetailsLink';
 import { LaunchList, type LaunchListLayout } from './LaunchList';
+import { LaunchListSkeleton } from './LaunchListSkeleton';
 import { QueryStatus } from './QueryStatus';
 import styles from './Section.module.css';
 
@@ -43,7 +44,12 @@ export function LaunchPreviewSection({ title, subtitle, section, layout, query, 
         </Link>
       </header>
 
-      <QueryStatus isPending={query.isPending} error={query.error} onRetry={() => query.refetch()} />
+      <QueryStatus
+        isPending={query.isPending}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        loading={<LaunchListSkeleton layout={layout} count={PREVIEW_SIZE} />}
+      />
       {query.data && <LaunchList launches={query.data.data.slice(0, PREVIEW_SIZE)} layout={layout} section={section} />}
     </section>
   );

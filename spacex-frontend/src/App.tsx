@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './App.module.css';
 import { usePageChangeTracking } from './analytics/usePageChangeTracking';
+import { FetchingIndicator } from './components/FetchingIndicator';
 import { Starfield } from './components/Starfield';
 
 /**
@@ -15,6 +16,8 @@ export function App() {
     <div className={styles.page}>
       {/* Fica aqui, e não em cada página: trocar de página não reinicia a animação. */}
       <Starfield />
+      {/* Barra no topo enquanto há busca à API; aviso se a espera passar de 6 s. */}
+      <FetchingIndicator />
       {/* Ao abrir uma página nova, rola para o topo; ao VOLTAR, devolve a rolagem de antes. */}
       <ScrollRestoration />
       <Outlet />

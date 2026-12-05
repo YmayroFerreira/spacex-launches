@@ -1,0 +1,48 @@
+.spinner {
+  --size: 1.75rem;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--size);
+  height: var(--size);
+  border: 2px solid rgb(111 208 255 / 0.18);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 14px -3px var(--color-accent-glow);
+  animation: spin 0.9s linear infinite;
+}
+
+/* O "satélite": preso ao topo do anel, gira junto com ele. */
+.spinner::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--color-flame);
+  box-shadow: 0 0 8px var(--color-flame);
+}
+
+.small {
+  --size: 1rem;
+}
+
+.small::after {
+  top: -3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+}
+
+.medium {
+  --size: 1.75rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

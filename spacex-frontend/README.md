@@ -120,6 +120,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **Analytics atrás de uma fachada** (`analytics/`): componentes usam `track()` e constantes; sem chave configurada, nada é enviado e o site funciona normalmente.
 - **Hook próprio para o A/B** em vez de `useFeatureFlagVariantKey`: permite tempo limite, variante congelada e override sem exposição.
 - **CSS Modules + tema "HUD" próprio** (painel de nave): molduras com cantoneiras em CSS, céu estrelado animado num `<canvas>` escrito à mão (parado para quem pede menos movimento), fontes Orbitron e Space Grotesk servidas pelo próprio site (Fontsource, licença OFL) e cores de status do [Astro UXDS](https://www.astrouxds.com/), o design system de controle de missão. Bibliotecas como Arwes, Cosmic UI e o próprio Astro foram avaliadas e descartadas: alfa, dependência de Tailwind ou peso.
+- **Carregamento visível:** esqueletos no formato das listas, indicador nas áreas grandes, barra no topo durante qualquer busca, fotos que entram suavemente e um aviso único quando a espera passa de 6 s (o backend gratuito do Render "acorda" em cerca de 1 minuto).
 - **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00", e a contagem regressiva só aparece quando a hora é exata. Lançamentos que só têm trimestre ou ano ganham grupo próprio na linha do tempo ("4º trimestre de 2026"), em vez de cair no grupo de dezembro.
 - **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
 - **React Router** para a página de detalhes: endereço próprio (compartilhável), `ScrollRestoration` para voltar ao mesmo ponto da lista. A primeira versão expandia os detalhes dentro do card, o que esticava os cards vizinhos.
@@ -133,7 +134,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 
 ## Testes
 
-80 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+89 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
 - `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
 - `components/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.

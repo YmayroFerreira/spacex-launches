@@ -7,7 +7,11 @@ interface StatsBarProps {
   pastTotal: number | undefined;
 }
 
-const format = (value: number | undefined) => (value === undefined ? '—' : value.toLocaleString('pt-BR'));
+/** Enquanto o total não chega, um "—" que pulsa (sinal de que está carregando, não de que é zero). */
+function Value({ value }: { value: number | undefined }) {
+  if (value === undefined) return <span className={styles.pending}>—</span>;
+  return <>{value.toLocaleString('pt-BR')}</>;
+}
 
 /** Números do topo da página: quantos lançamentos vêm por aí e quantos já aconteceram. */
 export function StatsBar({ upcomingTotal, pastTotal }: StatsBarProps) {
@@ -15,11 +19,15 @@ export function StatsBar({ upcomingTotal, pastTotal }: StatsBarProps) {
     <dl className={styles.stats}>
       <div className={`${hud.frame} ${styles.stat}`}>
         <dt>Próximos lançamentos</dt>
-        <dd>{format(upcomingTotal)}</dd>
+        <dd>
+          <Value value={upcomingTotal} />
+        </dd>
       </div>
       <div className={`${hud.frame} ${styles.stat}`}>
         <dt>Lançamentos no histórico</dt>
-        <dd>{format(pastTotal)}</dd>
+        <dd>
+          <Value value={pastTotal} />
+        </dd>
       </div>
     </dl>
   );

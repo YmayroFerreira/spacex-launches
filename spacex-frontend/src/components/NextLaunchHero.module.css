@@ -171,8 +171,13 @@
 
 /* Esqueleto: mesma altura do destaque, com um brilho passando. */
 .skeleton {
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
   min-height: 24rem;
+  padding: 2rem;
+  text-align: center;
   background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.05) 50%, transparent 100%) 0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

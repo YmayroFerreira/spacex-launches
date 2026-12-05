@@ -10,6 +10,9 @@ const pad = (value: number) => String(value).padStart(2, '0');
  * role="timer" diz ao leitor de tela que é um relógio, SEM anunciar cada segundo.
  * O aria-label traz a versão em texto corrido; os blocos visuais ficam escondidos
  * do leitor (aria-hidden), porque "02 dias 04 horas" lido bloco a bloco confunde.
+ *
+ * Sem o "T-" na frente (visualmente poluía). Quando a hora prevista passa e a contagem
+ * passa a subir, aparece "Desde a hora prevista", para não parecer que ainda falta tempo.
  */
 export function Countdown({ date }: { date: string }) {
   const countdown = getCountdown(date, useNow());
@@ -22,9 +25,11 @@ export function Countdown({ date }: { date: string }) {
 
   return (
     <div role="timer" aria-label={describeCountdown(countdown)} className={styles.countdown}>
-      <span className={styles.sign} aria-hidden="true">
-        T{countdown.sign}
-      </span>
+      {countdown.sign === '+' && (
+        <span className={styles.since} aria-hidden="true">
+          Desde a hora prevista
+        </span>
+      )}
       {units.map((unit) => (
         <span key={unit.label} className={styles.unit} aria-hidden="true">
           <span className={styles.value}>{pad(unit.value)}</span>

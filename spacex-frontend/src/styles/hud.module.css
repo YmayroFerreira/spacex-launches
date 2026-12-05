@@ -43,3 +43,16 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/*
+ * Texto só para leitores de tela: some da tela, mas continua no HTML e é lido.
+ * (Com display: none, o leitor de tela também o ignoraria.)
+ */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
