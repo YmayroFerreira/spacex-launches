@@ -50,12 +50,12 @@ As duas versões do teste A/B podem ser vistas direto: `http://localhost:5173/?a
 
 ## Variáveis de ambiente
 
-| Variável            | Padrão                     | Descrição                                                      |
-| ------------------- | -------------------------- | -------------------------------------------------------------- |
-| `VITE_API_URL`      | `http://localhost:3333`    | endereço do `spacex-backend`                                   |
-| `VITE_POSTHOG_KEY`  | vazio                      | chave pública do projeto no PostHog; vazia = PostHog desligado |
-| `VITE_POSTHOG_HOST` | `https://us.i.posthog.com` | região do PostHog                                              |
-| `VITE_CONTENTSQUARE_TAG_ID` | vazio              | ID da tag da Contentsquare (o antigo Hotjar); vazio = desligada |
+| Variável                    | Padrão                     | Descrição                                                       |
+| --------------------------- | -------------------------- | --------------------------------------------------------------- |
+| `VITE_API_URL`              | `http://localhost:3333`    | endereço do `spacex-backend`                                    |
+| `VITE_POSTHOG_KEY`          | vazio                      | chave pública do projeto no PostHog; vazia = PostHog desligado  |
+| `VITE_POSTHOG_HOST`         | `https://us.i.posthog.com` | região do PostHog                                               |
+| `VITE_CONTENTSQUARE_TAG_ID` | vazio                      | ID da tag da Contentsquare (o antigo Hotjar); vazio = desligada |
 
 Variáveis `VITE_*` são embutidas no código no momento do build e ficam **públicas** no navegador. Só valores públicos entram aqui.
 
