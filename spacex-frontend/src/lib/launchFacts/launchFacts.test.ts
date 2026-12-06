@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextLaunch } from '../test/fixtures';
+import { nextLaunch } from '../../test/fixtures';
 import { formatWindow, launchFacts } from './launchFacts';
 
 describe('launchFacts', () => {

@@ -1,4 +1,4 @@
-import type { Launch } from '../api/types';
+import type { Launch } from '../../api/types';
 
 /** Cor do selo de status (cada tom vira uma classe CSS; cores do padrão Astro UXDS). */
 export type StatusTone = 'go' | 'success' | 'failure' | 'warning' | 'serious' | 'progress' | 'neutral';

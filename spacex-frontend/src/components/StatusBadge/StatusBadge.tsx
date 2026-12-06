@@ -1,5 +1,5 @@
 import type { Launch } from '../../api/types';
-import { getStatusDisplay } from '../../lib/status';
+import { getStatusDisplay } from '../../lib/status/status';
 import styles from './StatusBadge.module.css';
 
 /**

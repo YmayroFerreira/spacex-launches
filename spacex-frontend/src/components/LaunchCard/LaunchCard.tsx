@@ -1,5 +1,5 @@
 import type { Launch } from '../../api/types';
-import { formatLaunchDate } from '../../lib/format';
+import { formatLaunchDate } from '../../lib/format/format';
 import hud from '../../styles/hud.module.css';
 import { FadeInImage } from '../FadeInImage/FadeInImage';
 import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';

@@ -5,7 +5,7 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { initHotjar } from './analytics/hotjar';
 import { initAnalytics } from './analytics/posthog';
-import { createQueryClient } from './lib/queryClient';
+import { createQueryClient } from './lib/queryClient/queryClient';
 import { routes } from './router';
 import './index.css';
 

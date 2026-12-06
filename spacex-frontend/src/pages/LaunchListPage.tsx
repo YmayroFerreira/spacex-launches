@@ -8,7 +8,7 @@ import { Spinner } from '../components/Spinner/Spinner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { type LaunchListKind, useLaunchList } from '../hooks/useLaunches';
 import { usePageParam } from '../hooks/usePageParam';
-import { paths } from '../lib/paths';
+import { paths } from '../lib/paths/paths';
 import sectionStyles from '../styles/section.module.css';
 import styles from './LaunchListPage.module.css';
 

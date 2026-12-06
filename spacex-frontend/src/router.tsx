@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router';
 import { App } from './App';
-import { paths } from './lib/paths';
+import { paths } from './lib/paths/paths';
 import { ErrorPage } from './pages/ErrorPage';
 import { HomePage } from './pages/HomePage';
 import { LaunchListPage } from './pages/LaunchListPage';

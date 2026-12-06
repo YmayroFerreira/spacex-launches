@@ -1,4 +1,4 @@
-import { displayTimeZone, parsePrecision } from './precision';
+import { displayTimeZone, parsePrecision } from '../precision/precision';
 
 /**
  * Formatação de datas dos lançamentos em português.

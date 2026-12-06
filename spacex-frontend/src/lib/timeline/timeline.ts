@@ -1,5 +1,5 @@
-import type { Launch } from '../api/types';
-import { displayTimeZone, parsePrecision } from './precision';
+import type { Launch } from '../../api/types';
+import { displayTimeZone, parsePrecision } from '../precision/precision';
 
 export interface LaunchGroup {
   /** Identificador estável do grupo (ex.: '2026-12', '2026-T4' ou '2027'). */

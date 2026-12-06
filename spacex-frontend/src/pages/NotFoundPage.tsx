@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { paths } from '../lib/paths';
+import { paths } from '../lib/paths/paths';
 import styles from './MessagePage.module.css';
 
 interface NotFoundPageProps {

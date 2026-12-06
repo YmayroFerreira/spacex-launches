@@ -5,7 +5,7 @@ import { NextLaunchHero } from '../components/NextLaunchHero/NextLaunchHero';
 import { StatsBar } from '../components/StatsBar/StatsBar';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLatestLaunch, useLaunchList, useNextLaunch } from '../hooks/useLaunches';
-import { paths } from '../lib/paths';
+import { paths } from '../lib/paths/paths';
 import styles from './HomePage.module.css';
 
 /**

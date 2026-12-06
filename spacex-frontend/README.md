@@ -105,7 +105,7 @@ src/
 │   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
 │   ├── hotjar.ts             Hotjar
 │   └── usePageChangeTracking.ts  avisa o Hotjar das trocas de página
-├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
+├── lib/                      uma pasta por módulo (nome/nome.ts + nome.test.ts); funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
 ├── components/               uma pasta por componente (Nome/Nome.tsx + .module.css + .test.tsx): NextLaunchHero, LaunchList, Pagination, ...
 ├── styles/                   estilos usados por vários componentes (moldura HUD, seções)
 └── test/                     setup dos testes e dados de exemplo
@@ -142,7 +142,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado, `?ab=` e variante lembrada ao voltar à página.
 - `components/LaunchDetailsLink/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.
 - `hooks/useLaunches.test.ts`: busca de um lançamento no cache das listas.
-- `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status, ficha técnica, página da URL).
+- `api/client.test.ts`, `lib/*/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status, ficha técnica, página da URL).
 
 ---
 

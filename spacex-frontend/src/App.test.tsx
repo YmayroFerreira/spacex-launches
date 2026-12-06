@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetHeroVariant } from './analytics/heroVariant';
-import { createQueryClient } from './lib/queryClient';
+import { createQueryClient } from './lib/queryClient/queryClient';
 import { routes } from './router';
 import { jsonResponse, latestLaunch, nextLaunch, page } from './test/fixtures';
 

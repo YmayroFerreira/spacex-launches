@@ -1,5 +1,5 @@
-import type { Launch } from '../api/types';
-import { formatLaunchDate } from './format';
+import type { Launch } from '../../api/types';
+import { formatLaunchDate } from '../format/format';
 
 /**
  * Ficha técnica de um lançamento: pares [rótulo, valor], só com o que a LL2 informou.

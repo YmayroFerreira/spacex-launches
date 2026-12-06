@@ -1,6 +1,6 @@
 import type { Launch } from '../../api/types';
-import { formatDayBadge, formatLaunchDate } from '../../lib/format';
-import { groupByPeriod } from '../../lib/timeline';
+import { formatDayBadge, formatLaunchDate } from '../../lib/format/format';
+import { groupByPeriod } from '../../lib/timeline/timeline';
 import hud from '../../styles/hud.module.css';
 import { FadeInImage } from '../FadeInImage/FadeInImage';
 import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';

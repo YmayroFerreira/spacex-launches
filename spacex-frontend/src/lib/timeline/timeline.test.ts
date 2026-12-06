@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Launch } from '../api/types';
-import { nextLaunch } from '../test/fixtures';
+import type { Launch } from '../../api/types';
+import { nextLaunch } from '../../test/fixtures';
 import { groupByPeriod } from './timeline';
 
 const launch = (id: string, date: string, datePrecision: string | null = 'Second'): Launch => ({

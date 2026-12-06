@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { type To, useSearchParams } from 'react-router';
-import { readPageParam } from '../lib/pagination';
+import { readPageParam } from '../lib/pagination/pagination';
 
 /** Nome do parâmetro da página na URL: /proximos?pagina=3. */
 export const PAGE_PARAM = 'pagina';

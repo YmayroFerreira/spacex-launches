@@ -1,5 +1,5 @@
 import { useNow } from '../../hooks/useNow';
-import { describeCountdown, getCountdown } from '../../lib/countdown';
+import { describeCountdown, getCountdown } from '../../lib/countdown/countdown';
 import styles from './Countdown.module.css';
 
 const pad = (value: number) => String(value).padStart(2, '0');
