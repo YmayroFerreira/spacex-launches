@@ -1,8 +1,8 @@
 import { useHeroImageVariant } from '../analytics/heroVariant';
-import { FeaturedLaunch } from '../components/FeaturedLaunch';
-import { LaunchPreviewSection } from '../components/LaunchPreviewSection';
-import { NextLaunchHero } from '../components/NextLaunchHero';
-import { StatsBar } from '../components/StatsBar';
+import { FeaturedLaunch } from '../components/FeaturedLaunch/FeaturedLaunch';
+import { LaunchPreviewSection } from '../components/LaunchPreviewSection/LaunchPreviewSection';
+import { NextLaunchHero } from '../components/NextLaunchHero/NextLaunchHero';
+import { StatsBar } from '../components/StatsBar/StatsBar';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLatestLaunch, useLaunchList, useNextLaunch } from '../hooks/useLaunches';
 import { paths } from '../lib/paths';

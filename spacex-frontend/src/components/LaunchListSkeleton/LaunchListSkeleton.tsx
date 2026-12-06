@@ -1,4 +1,4 @@
-import hud from '../styles/hud.module.css';
+import hud from '../../styles/hud.module.css';
 import styles from './LaunchListSkeleton.module.css';
 
 interface LaunchListSkeletonProps {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ApiError } from '../api/client';
-import { LoadingState } from './LoadingState';
+import { ApiError } from '../../api/client';
+import { LoadingState } from '../LoadingState/LoadingState';
 
 interface QueryStatusProps {
   isPending: boolean;

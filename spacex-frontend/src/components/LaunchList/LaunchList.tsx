@@ -1,8 +1,8 @@
-import type { Launch } from '../api/types';
-import { LaunchCard } from './LaunchCard';
-import type { LaunchSection } from './LaunchDetailsLink';
-import { LaunchTimeline } from './LaunchTimeline';
-import styles from './Section.module.css';
+import type { Launch } from '../../api/types';
+import styles from '../../styles/section.module.css';
+import { LaunchCard } from '../LaunchCard/LaunchCard';
+import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { LaunchTimeline } from '../LaunchTimeline/LaunchTimeline';
 
 export type LaunchListLayout = 'timeline' | 'grid';
 

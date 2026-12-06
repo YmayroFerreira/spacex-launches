@@ -1,7 +1,7 @@
 import { useIsFetching } from '@tanstack/react-query';
-import { useDelay } from '../hooks/useDelay';
+import { useDelay } from '../../hooks/useDelay';
+import { Spinner } from '../Spinner/Spinner';
 import styles from './FetchingIndicator.module.css';
-import { Spinner } from './Spinner';
 
 /** Buscas mais rápidas que isso não mostram a barra (evita um "pisca" a cada clique). */
 const SHOW_BAR_AFTER_MS = 300;

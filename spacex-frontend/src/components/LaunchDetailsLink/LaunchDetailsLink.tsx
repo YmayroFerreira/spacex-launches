@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
-import { EVENTS, track } from '../analytics/posthog';
-import type { Launch } from '../api/types';
-import { paths } from '../lib/paths';
+import { EVENTS, track } from '../../analytics/posthog';
+import type { Launch } from '../../api/types';
+import { paths } from '../../lib/paths';
 import styles from './LaunchDetailsLink.module.css';
 
 /**

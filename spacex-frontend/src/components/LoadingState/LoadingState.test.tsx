@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LaunchListSkeleton } from './LaunchListSkeleton';
+import { LaunchListSkeleton } from '../LaunchListSkeleton/LaunchListSkeleton';
+import { QueryStatus } from '../QueryStatus/QueryStatus';
 import { LoadingState } from './LoadingState';
-import { QueryStatus } from './QueryStatus';
 
 describe('LoadingState', () => {
   it('anuncia o carregamento para o leitor de tela', () => {

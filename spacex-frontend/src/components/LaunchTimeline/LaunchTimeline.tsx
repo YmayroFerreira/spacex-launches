@@ -1,11 +1,11 @@
-import type { Launch } from '../api/types';
-import { formatDayBadge, formatLaunchDate } from '../lib/format';
-import { groupByPeriod } from '../lib/timeline';
-import hud from '../styles/hud.module.css';
-import { FadeInImage } from './FadeInImage';
-import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
+import type { Launch } from '../../api/types';
+import { formatDayBadge, formatLaunchDate } from '../../lib/format';
+import { groupByPeriod } from '../../lib/timeline';
+import hud from '../../styles/hud.module.css';
+import { FadeInImage } from '../FadeInImage/FadeInImage';
+import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './LaunchTimeline.module.css';
-import { StatusBadge } from './StatusBadge';
 
 /**
  * Linha do tempo dos próximos lançamentos, agrupada por mês.

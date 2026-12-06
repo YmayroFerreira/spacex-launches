@@ -1,11 +1,11 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import type { PaginatedLaunches } from '../api/types';
-import type { LaunchSection } from './LaunchDetailsLink';
-import { LaunchList, type LaunchListLayout } from './LaunchList';
-import { LaunchListSkeleton } from './LaunchListSkeleton';
-import { QueryStatus } from './QueryStatus';
-import styles from './Section.module.css';
+import type { PaginatedLaunches } from '../../api/types';
+import styles from '../../styles/section.module.css';
+import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { LaunchList, type LaunchListLayout } from '../LaunchList/LaunchList';
+import { LaunchListSkeleton } from '../LaunchListSkeleton/LaunchListSkeleton';
+import { QueryStatus } from '../QueryStatus/QueryStatus';
 
 /** Quantos lançamentos a prévia mostra na página inicial. */
 export const PREVIEW_SIZE = 5;

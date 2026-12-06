@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from 'react';
 import { Link, type To, useNavigate } from 'react-router';
-import { parsePageInput } from '../lib/pagination';
+import { parsePageInput } from '../../lib/pagination';
 import styles from './Pagination.module.css';
 
 /** Até este número de páginas, mostramos um link por página; acima, o campo "Página [__] de N". */

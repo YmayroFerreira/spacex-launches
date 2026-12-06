@@ -2,13 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/posthog';
-import { nextLaunch } from '../test/fixtures';
+import { track } from '../../analytics/posthog';
+import { nextLaunch } from '../../test/fixtures';
 import { LaunchDetailsLink } from './LaunchDetailsLink';
 
 // Mantém o módulo real, trocando só o track() por um espião.
-vi.mock('../analytics/posthog', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../analytics/posthog')>()),
+vi.mock('../../analytics/posthog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../analytics/posthog')>()),
   track: vi.fn(),
 }));
 

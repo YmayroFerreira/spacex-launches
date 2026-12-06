@@ -1,10 +1,10 @@
-import type { Launch } from '../api/types';
-import { formatLaunchDate } from '../lib/format';
-import hud from '../styles/hud.module.css';
-import { FadeInImage } from './FadeInImage';
+import type { Launch } from '../../api/types';
+import { formatLaunchDate } from '../../lib/format';
+import hud from '../../styles/hud.module.css';
+import { FadeInImage } from '../FadeInImage/FadeInImage';
+import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './LaunchCard.module.css';
-import { LaunchDetailsLink, type LaunchSection } from './LaunchDetailsLink';
-import { StatusBadge } from './StatusBadge';
 
 interface LaunchCardProps {
   launch: Launch;

@@ -1,15 +1,15 @@
 import { Link, Navigate } from 'react-router';
-import type { LaunchSection } from '../components/LaunchDetailsLink';
-import { LaunchList, type LaunchListLayout } from '../components/LaunchList';
-import { LaunchListSkeleton } from '../components/LaunchListSkeleton';
-import { Pagination } from '../components/Pagination';
-import { QueryStatus } from '../components/QueryStatus';
-import sectionStyles from '../components/Section.module.css';
-import { Spinner } from '../components/Spinner';
+import type { LaunchSection } from '../components/LaunchDetailsLink/LaunchDetailsLink';
+import { LaunchList, type LaunchListLayout } from '../components/LaunchList/LaunchList';
+import { LaunchListSkeleton } from '../components/LaunchListSkeleton/LaunchListSkeleton';
+import { Pagination } from '../components/Pagination/Pagination';
+import { QueryStatus } from '../components/QueryStatus/QueryStatus';
+import { Spinner } from '../components/Spinner/Spinner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { type LaunchListKind, useLaunchList } from '../hooks/useLaunches';
 import { usePageParam } from '../hooks/usePageParam';
 import { paths } from '../lib/paths';
+import sectionStyles from '../styles/section.module.css';
 import styles from './LaunchListPage.module.css';
 
 /** O que muda entre a página de próximos e a de passados. */

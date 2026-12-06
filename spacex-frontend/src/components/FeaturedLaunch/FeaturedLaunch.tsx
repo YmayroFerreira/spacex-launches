@@ -1,10 +1,10 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { Launch } from '../api/types';
-import { LaunchCard } from './LaunchCard';
-import type { LaunchSection } from './LaunchDetailsLink';
-import { LaunchListSkeleton } from './LaunchListSkeleton';
-import { QueryStatus } from './QueryStatus';
-import styles from './Section.module.css';
+import type { Launch } from '../../api/types';
+import styles from '../../styles/section.module.css';
+import { LaunchCard } from '../LaunchCard/LaunchCard';
+import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { LaunchListSkeleton } from '../LaunchListSkeleton/LaunchListSkeleton';
+import { QueryStatus } from '../QueryStatus/QueryStatus';
 
 interface FeaturedLaunchProps {
   title: string;

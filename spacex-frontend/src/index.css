@@ -59,7 +59,7 @@ body {
 
 /*
  * Grade de "visor" bem fraca, que some em direção ao rodapé (mask-image).
- * As estrelas animadas ficam num <canvas> (components/Starfield.tsx), atrás de tudo.
+ * As estrelas animadas ficam num <canvas> (components/Starfield/Starfield.tsx), atrás de tudo.
  */
 body::before {
   content: '';

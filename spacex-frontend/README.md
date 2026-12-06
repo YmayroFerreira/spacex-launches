@@ -106,7 +106,8 @@ src/
 │   ├── hotjar.ts             Hotjar
 │   └── usePageChangeTracking.ts  avisa o Hotjar das trocas de página
 ├── lib/                      funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
-├── components/               NextLaunchHero, LaunchPreviewSection, LaunchList, Pagination, LaunchDetailsLink, ...
+├── components/               uma pasta por componente (Nome/Nome.tsx + .module.css + .test.tsx): NextLaunchHero, LaunchList, Pagination, ...
+├── styles/                   estilos usados por vários componentes (moldura HUD, seções)
 └── test/                     setup dos testes e dados de exemplo
 ```
 
@@ -137,9 +138,9 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 89 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
 - `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
-- `components/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.
+- `components/Pagination/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.
 - `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado, `?ab=` e variante lembrada ao voltar à página.
-- `components/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.
+- `components/LaunchDetailsLink/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.
 - `hooks/useLaunches.test.ts`: busca de um lançamento no cache das listas.
 - `api/client.test.ts`, `lib/*.test.ts`, `config/env.test.ts`: cliente HTTP e funções puras (datas, contagem, agrupamento por mês com fuso, status, ficha técnica, página da URL).
 

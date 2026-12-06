@@ -1,17 +1,17 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
-import type { HeroVariant } from '../analytics/heroVariant';
-import type { Launch } from '../api/types';
-import { hasPreciseTime } from '../lib/countdown';
-import { formatLaunchDate } from '../lib/format';
-import hud from '../styles/hud.module.css';
-import { Countdown } from './Countdown';
-import { FadeInImage } from './FadeInImage';
-import { LaunchDetailsLink } from './LaunchDetailsLink';
-import { LoadingState } from './LoadingState';
+import type { HeroVariant } from '../../analytics/heroVariant';
+import type { Launch } from '../../api/types';
+import { hasPreciseTime } from '../../lib/countdown';
+import { formatLaunchDate } from '../../lib/format';
+import hud from '../../styles/hud.module.css';
+import { Countdown } from '../Countdown/Countdown';
+import { FadeInImage } from '../FadeInImage/FadeInImage';
+import { LaunchDetailsLink } from '../LaunchDetailsLink/LaunchDetailsLink';
+import { LoadingState } from '../LoadingState/LoadingState';
+import { QueryStatus } from '../QueryStatus/QueryStatus';
+import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './NextLaunchHero.module.css';
-import { QueryStatus } from './QueryStatus';
-import { StatusBadge } from './StatusBadge';
 
 interface NextLaunchHeroProps {
   query: UseQueryResult<Launch>;

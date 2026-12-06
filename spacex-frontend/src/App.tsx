@@ -1,8 +1,8 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './App.module.css';
 import { usePageChangeTracking } from './analytics/usePageChangeTracking';
-import { FetchingIndicator } from './components/FetchingIndicator';
-import { Starfield } from './components/Starfield';
+import { FetchingIndicator } from './components/FetchingIndicator/FetchingIndicator';
+import { Starfield } from './components/Starfield/Starfield';
 
 /**
  * Molde (layout) comum a todas as páginas. O <Outlet /> é o "buraco" onde o React Router

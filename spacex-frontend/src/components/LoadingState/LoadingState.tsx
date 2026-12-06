@@ -1,5 +1,5 @@
+import { Spinner } from '../Spinner/Spinner';
 import styles from './LoadingState.module.css';
-import { Spinner } from './Spinner';
 
 /**
  * "Carregando…" com o indicador girando.
