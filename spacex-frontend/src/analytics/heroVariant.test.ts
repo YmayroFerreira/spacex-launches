@@ -85,7 +85,7 @@ describe('useHeroImageVariant', () => {
 
     const second = renderHook(() => useHeroImageVariant()); // e voltou
 
-    expect(second.result.current).toBe('test'); // na hora, sem esqueleto
+    expect(second.result.current).toBe('test'); // na hora, sem "Carregando…"
     expect(fake.listeners.size).toBe(0);
     expect(fake.getFeatureFlag).toHaveBeenCalledTimes(1);
     expect(fake.registerProperties).toHaveBeenCalledTimes(1);

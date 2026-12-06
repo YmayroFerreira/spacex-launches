@@ -42,7 +42,7 @@ function reportHeroVariant(variant: HeroVariant): void {
  *
  * Fica no módulo, e não num useState, porque a página inicial é desmontada ao abrir
  * os detalhes de um lançamento. Com useState, ao voltar a variante seria decidida de
- * novo: o destaque mostraria o esqueleto outra vez, a exposição seria reenviada e um
+ * novo: o destaque mostraria "Carregando…" outra vez, a exposição seria reenviada e um
  * ?ab=test seria perdido se a URL de volta não o tivesse.
  */
 let visitVariant: { variant: HeroVariant; forced: boolean } | undefined;
@@ -67,7 +67,7 @@ function initialVariant(): HeroVariant | undefined {
 
 /**
  * Devolve a variante do teste A/B, ou undefined enquanto ela ainda não foi decidida
- * (nesse intervalo o destaque mostra um esqueleto, para não "piscar" a versão errada).
+ * (nesse intervalo o destaque mostra "Carregando…", para não "piscar" a versão errada).
  *
  * Depois de decidida, a variante não muda mais durante a visita.
  */

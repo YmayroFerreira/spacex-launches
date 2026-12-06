@@ -125,7 +125,7 @@ button:hover:not(:disabled) {
   background: rgb(111 208 255 / 0.2);
 }
 
-/* Quem pede menos movimento no sistema não vê animações (ex.: o brilho do esqueleto). */
+/* Quem pede menos movimento no sistema não vê animações (ex.: os LEDs piscando). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
