@@ -1,0 +1,18 @@
+/* Aviso de demora: um "cartão" fixo no rodapé da tela, centralizado. */
+.notice {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 100;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgb(111 208 255 / 0.35);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: rgb(13 19 32 / 0.95);
+  box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(8px);
+  font-size: 0.875rem;
+  transform: translateX(-50%);
+}

@@ -1,7 +1,6 @@
 import type { Launch } from '../../api/types';
 import { formatLaunchDate } from '../../lib/format/format';
 import hud from '../../styles/hud.module.css';
-import { FadeInImage } from '../FadeInImage/FadeInImage';
 import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
 import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './LaunchCard.module.css';
@@ -20,7 +19,7 @@ export function LaunchCard({ launch, section }: LaunchCardProps) {
         {launch.thumbnailUrl ? (
           // alt vazio: a imagem é decorativa, o nome do lançamento já está no texto.
           // loading="lazy": só baixa quando o card chega perto da tela.
-          <FadeInImage src={launch.thumbnailUrl} alt="" loading="lazy" />
+          <img src={launch.thumbnailUrl} alt="" loading="lazy" />
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />
         )}

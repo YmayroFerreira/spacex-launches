@@ -1,10 +1,8 @@
 import { Link, Navigate } from 'react-router';
 import type { LaunchSection } from '../components/LaunchDetailsLink/LaunchDetailsLink';
 import { LaunchList, type LaunchListLayout } from '../components/LaunchList/LaunchList';
-import { LaunchListSkeleton } from '../components/LaunchListSkeleton/LaunchListSkeleton';
 import { Pagination } from '../components/Pagination/Pagination';
 import { QueryStatus } from '../components/QueryStatus/QueryStatus';
-import { Spinner } from '../components/Spinner/Spinner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { type LaunchListKind, useLaunchList } from '../hooks/useLaunches';
 import { usePageParam } from '../hooks/usePageParam';
@@ -67,17 +65,12 @@ export function LaunchListPage({ kind }: { kind: LaunchListKind }) {
         {/* Trocando de página: a lista anterior fica esmaecida e este aviso aparece até a nova chegar. */}
         {query.isPlaceholderData && (
           <p role="status" className={styles.changing}>
-            <Spinner size="small" /> Carregando a página {page}…
+            Carregando a página {page}…
           </p>
         )}
       </header>
 
-      <QueryStatus
-        isPending={query.isPending}
-        error={query.error}
-        onRetry={() => query.refetch()}
-        loading={<LaunchListSkeleton layout={layout} count={10} />}
-      />
+      <QueryStatus isPending={query.isPending} error={query.error} onRetry={() => query.refetch()} />
 
       {data && (
         // Enquanto a próxima página carrega, a atual fica esmaecida (placeholderData).

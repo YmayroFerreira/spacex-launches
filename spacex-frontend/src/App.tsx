@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './App.module.css';
 import { usePageChangeTracking } from './analytics/usePageChangeTracking';
-import { FetchingIndicator } from './components/FetchingIndicator/FetchingIndicator';
+import { SlowFetchNotice } from './components/SlowFetchNotice/SlowFetchNotice';
 import { Starfield } from './components/Starfield/Starfield';
 
 /**
@@ -17,7 +17,7 @@ export function App() {
       {/* Fica aqui, e não em cada página: trocar de página não reinicia a animação. */}
       <Starfield />
       {/* Barra no topo enquanto há busca à API; aviso se a espera passar de 6 s. */}
-      <FetchingIndicator />
+      <SlowFetchNotice />
       {/* Ao abrir uma página nova, rola para o topo; ao VOLTAR, devolve a rolagem de antes. */}
       <ScrollRestoration />
       <Outlet />

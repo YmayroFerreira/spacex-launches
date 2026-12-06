@@ -2,7 +2,6 @@ import type { Launch } from '../../api/types';
 import { formatDayBadge, formatLaunchDate } from '../../lib/format/format';
 import { groupByPeriod } from '../../lib/timeline/timeline';
 import hud from '../../styles/hud.module.css';
-import { FadeInImage } from '../FadeInImage/FadeInImage';
 import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
 import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './LaunchTimeline.module.css';
@@ -65,9 +64,7 @@ function TimelineItem({ launch, section }: { launch: Launch; section: LaunchSect
         <LaunchDetailsLink launch={launch} section={section} />
       </div>
 
-      {launch.thumbnailUrl && (
-        <FadeInImage className={styles.thumbnail} src={launch.thumbnailUrl} alt="" loading="lazy" />
-      )}
+      {launch.thumbnailUrl && <img className={styles.thumbnail} src={launch.thumbnailUrl} alt="" loading="lazy" />}
     </article>
   );
 }

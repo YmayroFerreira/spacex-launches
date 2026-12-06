@@ -1,16 +1,14 @@
-import { Spinner } from '../Spinner/Spinner';
 import styles from './LoadingState.module.css';
 
 /**
- * "Carregando…" com o indicador girando.
+ * Texto de "Carregando…" de uma seção.
  * role="status": o leitor de tela anuncia o texto sem interromper a pessoa.
- * (O aviso de demora é global, no FetchingIndicator, para não se repetir em cada seção.)
+ * (O aviso de demora é global, no SlowFetchNotice, para não se repetir em cada seção.)
  */
 export function LoadingState({ label = 'Carregando…' }: { label?: string }) {
   return (
-    <div role="status" className={styles.loading}>
-      <Spinner />
-      <span className={styles.label}>{label}</span>
-    </div>
+    <p role="status" className={styles.loading}>
+      {label}
+    </p>
   );
 }

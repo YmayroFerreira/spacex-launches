@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import type { Launch } from '../api/types';
 import { Countdown } from '../components/Countdown/Countdown';
-import { FadeInImage } from '../components/FadeInImage/FadeInImage';
 import { QueryStatus } from '../components/QueryStatus/QueryStatus';
 import { StatusBadge } from '../components/StatusBadge/StatusBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -96,9 +95,7 @@ function LaunchView({ launch }: { launch: Launch }) {
     <article className={styles.launch}>
       <figure className={image ? styles.media : styles.placeholder}>
         {/* Aqui a foto aparece para todos: o teste A/B é só do destaque da página inicial. */}
-        {image && (
-          <FadeInImage src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />
-        )}
+        {image && <img src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />}
         {image && launch.imageCredit && <figcaption className={styles.credit}>Foto: {launch.imageCredit}</figcaption>}
       </figure>
 

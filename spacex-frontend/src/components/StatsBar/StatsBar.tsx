@@ -7,9 +7,9 @@ interface StatsBarProps {
   pastTotal: number | undefined;
 }
 
-/** Enquanto o total não chega, um "—" que pulsa (sinal de que está carregando, não de que é zero). */
+/** Enquanto o total não chega, um "—" (sinal de que está carregando, não de que é zero). */
 function Value({ value }: { value: number | undefined }) {
-  if (value === undefined) return <span className={styles.pending}>—</span>;
+  if (value === undefined) return <>—</>;
   return <>{value.toLocaleString('pt-BR')}</>;
 }
 

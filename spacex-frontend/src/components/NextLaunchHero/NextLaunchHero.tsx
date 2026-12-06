@@ -6,7 +6,6 @@ import { hasPreciseTime } from '../../lib/countdown/countdown';
 import { formatLaunchDate } from '../../lib/format/format';
 import hud from '../../styles/hud.module.css';
 import { Countdown } from '../Countdown/Countdown';
-import { FadeInImage } from '../FadeInImage/FadeInImage';
 import { LaunchDetailsLink } from '../LaunchDetailsLink/LaunchDetailsLink';
 import { LoadingState } from '../LoadingState/LoadingState';
 import { QueryStatus } from '../QueryStatus/QueryStatus';
@@ -36,10 +35,10 @@ export function NextLaunchHero({ query, variant }: NextLaunchHeroProps) {
       </div>
     );
   } else if (!launch || !variant) {
-    // Esqueleto enquanto os dados OU a variante não chegaram: assim ninguém vê
+    // "Carregando…" enquanto os dados OU a variante não chegaram: assim ninguém vê
     // a versão sem imagem e, um instante depois, a versão com imagem ("flicker").
     content = (
-      <div className={styles.skeleton}>
+      <div className={styles.loading}>
         <LoadingState label="Carregando o próximo lançamento…" />
       </div>
     );
@@ -63,7 +62,7 @@ function HeroContent({ launch, showImage }: { launch: Launch; showImage: boolean
     <div className={`${styles.layout} ${image ? styles.withImage : styles.withoutImage}`}>
       {image && (
         <figure className={styles.media}>
-          <FadeInImage src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />
+          <img src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />
           {launch.imageCredit && <figcaption className={styles.credit}>Foto: {launch.imageCredit}</figcaption>}
         </figure>
       )}

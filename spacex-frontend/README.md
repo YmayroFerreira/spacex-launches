@@ -72,7 +72,7 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 
 Cuidados de implementação (`src/analytics/heroVariant.ts`):
 
-- **Sem flicker:** enquanto a variante não chega, o destaque mostra um esqueleto, nunca uma das versões.
+- **Sem flicker:** enquanto a variante não chega, o destaque mostra "Carregando…", nunca uma das versões.
 - **Tempo limite de 2 s:** se o PostHog não responder (lento ou bloqueado), mostra o controle e a pessoa não conta como exposta.
 - **Variante congelada:** decidida uma vez, não muda durante a visita.
 - **`hero_variant_shown`:** propriedade anexada a todos os eventos com a variante realmente exibida; também enviada ao Hotjar (`hero_variant_test` / `hero_variant_control`) para filtrar gravações.
@@ -121,7 +121,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 - **Analytics atrás de uma fachada** (`analytics/`): componentes usam `track()` e constantes; sem chave configurada, nada é enviado e o site funciona normalmente.
 - **Hook próprio para o A/B** em vez de `useFeatureFlagVariantKey`: permite tempo limite, variante congelada e override sem exposição.
 - **CSS Modules + tema "HUD" próprio** (painel de nave): molduras com cantoneiras em CSS, céu estrelado animado num `<canvas>` escrito à mão (parado para quem pede menos movimento), fontes Orbitron e Space Grotesk servidas pelo próprio site (Fontsource, licença OFL) e cores de status do [Astro UXDS](https://www.astrouxds.com/), o design system de controle de missão. Bibliotecas como Arwes, Cosmic UI e o próprio Astro foram avaliadas e descartadas: alfa, dependência de Tailwind ou peso.
-- **Carregamento visível:** esqueletos no formato das listas, indicador nas áreas grandes, barra no topo durante qualquer busca, fotos que entram suavemente e um aviso único quando a espera passa de 6 s (o backend gratuito do Render "acorda" em cerca de 1 minuto).
+- **Carregamento simples:** "Carregando…" em cada seção e um aviso único quando a espera passa de 6 s (o backend gratuito do Render "acorda" em cerca de 1 minuto).
 - **Datas respeitando a precisão:** um lançamento previsto para "março de 2027" não aparece como "1 de março às 00:00", e a contagem regressiva só aparece quando a hora é exata. Lançamentos que só têm trimestre ou ano ganham grupo próprio na linha do tempo ("4º trimestre de 2026"), em vez de cair no grupo de dezembro.
 - **Status traduzido pelo id da LL2**, que é estável, e não pelo texto.
 - **React Router** para a página de detalhes: endereço próprio (compartilhável), `ScrollRestoration` para voltar ao mesmo ponto da lista. A primeira versão expandia os detalhes dentro do card, o que esticava os cards vizinhos.
@@ -135,7 +135,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 
 ## Testes
 
-89 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+86 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
 - `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
 - `components/Pagination/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.
@@ -155,6 +155,6 @@ Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, links "Ver detalhes" com
 ## Limitações conhecidas
 
 - O pacote final tem ~755 kB (~249 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
-- A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s no esqueleto. Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
+- A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s em "Carregando…". Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
 - Na troca de página, o foco não é movido para o título da página nova (leitores de tela não anunciam a troca sozinhos).
 - As fotos vêm da LL2 e muitas vezes são genéricas (a mesma foto para lançamentos do mesmo foguete e plataforma); por isso mostramos o crédito e não as chamamos de "foto da missão".

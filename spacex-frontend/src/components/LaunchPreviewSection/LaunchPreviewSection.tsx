@@ -4,7 +4,6 @@ import type { PaginatedLaunches } from '../../api/types';
 import styles from '../../styles/section.module.css';
 import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
 import { LaunchList, type LaunchListLayout } from '../LaunchList/LaunchList';
-import { LaunchListSkeleton } from '../LaunchListSkeleton/LaunchListSkeleton';
 import { QueryStatus } from '../QueryStatus/QueryStatus';
 
 /** Quantos lançamentos a prévia mostra na página inicial. */
@@ -44,12 +43,7 @@ export function LaunchPreviewSection({ title, subtitle, section, layout, query, 
         </Link>
       </header>
 
-      <QueryStatus
-        isPending={query.isPending}
-        error={query.error}
-        onRetry={() => query.refetch()}
-        loading={<LaunchListSkeleton layout={layout} count={PREVIEW_SIZE} />}
-      />
+      <QueryStatus isPending={query.isPending} error={query.error} onRetry={() => query.refetch()} />
       {query.data && <LaunchList launches={query.data.data.slice(0, PREVIEW_SIZE)} layout={layout} section={section} />}
     </section>
   );

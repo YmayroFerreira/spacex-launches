@@ -3,7 +3,6 @@ import type { Launch } from '../../api/types';
 import styles from '../../styles/section.module.css';
 import { LaunchCard } from '../LaunchCard/LaunchCard';
 import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
-import { LaunchListSkeleton } from '../LaunchListSkeleton/LaunchListSkeleton';
 import { QueryStatus } from '../QueryStatus/QueryStatus';
 
 interface FeaturedLaunchProps {
@@ -17,12 +16,7 @@ export function FeaturedLaunch({ title, section, query }: FeaturedLaunchProps) {
   return (
     <section className={styles.section} aria-label={title}>
       <h2 className={styles.title}>{title}</h2>
-      <QueryStatus
-        isPending={query.isPending}
-        error={query.error}
-        onRetry={() => query.refetch()}
-        loading={<LaunchListSkeleton layout="single" count={1} />}
-      />
+      <QueryStatus isPending={query.isPending} error={query.error} onRetry={() => query.refetch()} />
       {query.data && <LaunchCard launch={query.data} section={section} />}
     </section>
   );
