@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { initHotjar } from './analytics/hotjar';
+import { initContentsquare } from './analytics/contentsquare';
 import { initAnalytics } from './analytics/posthog';
 import { createQueryClient } from './lib/queryClient/queryClient';
 import { routes } from './router';
@@ -12,7 +12,7 @@ import './index.css';
 // Analytics primeiro: quanto antes o PostHog começa a carregar as flags,
 // menos tempo o destaque fica esperando a variante do teste A/B.
 initAnalytics();
-initHotjar();
+initContentsquare();
 
 const queryClient = createQueryClient();
 // Roteador ligado ao endereço do navegador (history API): /, /lancamento/:id, ...

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { hotjarEvent } from './hotjar';
+import { contentsquareVariable } from './contentsquare';
 import { FEATURE_FLAGS, isAnalyticsEnabled, posthog, registerProperties } from './posthog';
 
 /**
@@ -24,17 +24,17 @@ export function toHeroVariant(value: unknown): HeroVariant {
 /**
  * Força uma variante pela URL (?ab=test ou ?ab=control), para demonstrar as duas
  * versões sem depender do sorteio do PostHog. Nesses casos nada é enviado ao
- * PostHog/Hotjar, para não sujar o resultado do experimento.
+ * PostHog/Contentsquare, para não sujar o resultado do experimento.
  */
 export function readVariantOverride(search: string): HeroVariant | undefined {
   const value = new URLSearchParams(search).get('ab');
   return value === 'test' || value === 'control' ? value : undefined;
 }
 
-/** Grava a variante que a pessoa REALMENTE viu, no PostHog e no Hotjar. */
+/** Grava a variante que a pessoa REALMENTE viu, no PostHog e na Contentsquare. */
 function reportHeroVariant(variant: HeroVariant): void {
   registerProperties({ hero_variant_shown: variant });
-  hotjarEvent(`hero_variant_${variant}`);
+  contentsquareVariable('hero_variant', variant);
 }
 
 /**

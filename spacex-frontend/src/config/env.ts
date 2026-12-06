@@ -19,15 +19,17 @@ export const env = {
     host: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
   },
 
-  hotjar: {
-    /** Site ID numérico do Hotjar. Ausente ou inválido → Hotjar desligado. */
-    siteId: parsePositiveInt(import.meta.env.VITE_HOTJAR_ID),
+  contentsquare: {
+    /** ID da tag da Contentsquare (o antigo Hotjar). Ausente ou inválido → desligado. */
+    tagId: parseTagId(import.meta.env.VITE_CONTENTSQUARE_TAG_ID),
   },
 } as const;
 
-/** "123" → 123; vazio, "abc", "0" ou "-5" → undefined. */
-export function parsePositiveInt(value: string | undefined): number | undefined {
-  if (!value || !/^\d+$/.test(value.trim())) return undefined;
-  const number = Number(value);
-  return number > 0 ? number : undefined;
+/**
+ * " 90d53f69593a0 " → "90d53f69593a0"; vazio ou com outros caracteres → undefined.
+ * Só letras e números: o ID vai dentro da URL do script, então nada de "/", "?" ou espaços.
+ */
+export function parseTagId(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed && /^[a-z0-9]+$/i.test(trimmed) ? trimmed : undefined;
 }

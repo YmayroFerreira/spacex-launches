@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { parsePositiveInt } from './env';
+import { parseTagId } from './env';
 
-describe('parsePositiveInt (VITE_HOTJAR_ID)', () => {
-  it('aceita um número inteiro positivo', () => {
-    expect(parsePositiveInt('1234567')).toBe(1234567);
-    expect(parsePositiveInt(' 42 ')).toBe(42);
+describe('parseTagId (VITE_CONTENTSQUARE_TAG_ID)', () => {
+  it('aceita um ID de letras e números, sem espaços em volta', () => {
+    expect(parseTagId('90d53f69593a0')).toBe('90d53f69593a0');
+    expect(parseTagId(' 90d53f69593a0 ')).toBe('90d53f69593a0');
   });
 
   it('trata vazio ou inválido como "não configurado"', () => {
-    for (const value of [undefined, '', 'abc', '12abc', '0', '-5', '1.5']) {
-      expect(parsePositiveInt(value)).toBeUndefined();
+    for (const value of [undefined, '', '   ', 'abc/def', 'abc def', 'x.js?y=1', '<script>']) {
+      expect(parseTagId(value)).toBeUndefined();
     }
   });
 });

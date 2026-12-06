@@ -10,7 +10,7 @@ API e frontend que mostram os lançamentos da **SpaceX** a partir da [Launch Lib
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`spacex-backend/`](spacex-backend) | API que consome a LL2, filtra a SpaceX, faz cache e entrega um formato próprio | Node.js, TypeScript, Fastify, Zod, Vitest |
-| [`spacex-frontend/`](spacex-frontend) | Interface que consome a API acima | React, TypeScript, Vite, TanStack Query, React Router, PostHog, Hotjar, Vitest |
+| [`spacex-frontend/`](spacex-frontend) | Interface que consome a API acima | React, TypeScript, Vite, TanStack Query, React Router, PostHog, Contentsquare (Hotjar), Vitest |
 
 Os dois projetos ficam no mesmo repositório, mas são **independentes**: cada um tem o próprio `package.json`, as próprias dependências e o próprio CI, e não compartilham código. A única ligação entre eles é a API HTTP.
 

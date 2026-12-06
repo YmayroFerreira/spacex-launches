@@ -17,7 +17,7 @@ Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../sp
 | `/lancamento/:id`    | detalhes de um lançamento                |
 | qualquer outro       | "Página não encontrada"                  |
 
-Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**.
+Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**, que hoje é a **Contentsquare** (o Hotjar foi incorporado a ela e não aceita mais contas novas).
 
 O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente. As **imagens** são a exceção: o backend entrega os endereços e o crédito, e o navegador baixa os arquivos direto do servidor de arquivos da The Space Devs (não contam no limite da LL2).
 
@@ -55,7 +55,7 @@ As duas versões do teste A/B podem ser vistas direto: `http://localhost:5173/?a
 | `VITE_API_URL`      | `http://localhost:3333`    | endereço do `spacex-backend`                                   |
 | `VITE_POSTHOG_KEY`  | vazio                      | chave pública do projeto no PostHog; vazia = PostHog desligado |
 | `VITE_POSTHOG_HOST` | `https://us.i.posthog.com` | região do PostHog                                              |
-| `VITE_HOTJAR_ID`    | vazio                      | Site ID do Hotjar; vazio = Hotjar desligado                    |
+| `VITE_CONTENTSQUARE_TAG_ID` | vazio              | ID da tag da Contentsquare (o antigo Hotjar); vazio = desligada |
 
 Variáveis `VITE_*` são embutidas no código no momento do build e ficam **públicas** no navegador. Só valores públicos entram aqui.
 
@@ -75,7 +75,7 @@ Cuidados de implementação (`src/analytics/heroVariant.ts`):
 - **Sem flicker:** enquanto a variante não chega, o destaque mostra "Carregando…", nunca uma das versões.
 - **Tempo limite de 2 s:** se o PostHog não responder (lento ou bloqueado), mostra o controle e a pessoa não conta como exposta.
 - **Variante congelada:** decidida uma vez, não muda durante a visita.
-- **`hero_variant_shown`:** propriedade anexada a todos os eventos com a variante realmente exibida; também enviada ao Hotjar (`hero_variant_test` / `hero_variant_control`) para filtrar gravações.
+- **`hero_variant_shown`:** propriedade anexada a todos os eventos com a variante realmente exibida; também enviada à Contentsquare (variável `hero_variant`) para filtrar gravações e mapas de calor.
 - **`?ab=test|control`:** força a variante para demonstração, sem enviar nada ao PostHog.
 - **Sem chave:** controle imediato; o site funciona normalmente.
 
@@ -103,8 +103,8 @@ src/
 ├── analytics/
 │   ├── posthog.ts            PostHog: inicialização, nomes de flags/eventos, track()
 │   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
-│   ├── hotjar.ts             Hotjar
-│   └── usePageChangeTracking.ts  avisa o Hotjar das trocas de página
+│   ├── contentsquare.ts      Contentsquare (o antigo Hotjar)
+│   └── usePageChangeTracking.ts  avisa a Contentsquare das trocas de página
 ├── lib/                      uma pasta por módulo (nome/nome.ts + nome.test.ts); funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
 ├── components/               uma pasta por componente (Nome/Nome.tsx + .module.css + .test.tsx): NextLaunchHero, LaunchList, Pagination, ...
 ├── styles/                   estilos usados por vários componentes (moldura HUD, seções)
@@ -135,7 +135,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 
 ## Testes
 
-86 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
+88 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
 - `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
 - `components/Pagination/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.

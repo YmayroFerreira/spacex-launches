@@ -24,7 +24,7 @@ const fake = vi.hoisted(() => ({
   listeners: new Set<FlagsCallback>(),
   getFeatureFlag: vi.fn(),
   registerProperties: vi.fn(),
-  hotjarEvent: vi.fn(),
+  contentsquareVariable: vi.fn(),
 }));
 
 vi.mock('./posthog', () => ({
@@ -40,7 +40,7 @@ vi.mock('./posthog', () => ({
   },
 }));
 
-vi.mock('./hotjar', () => ({ hotjarEvent: fake.hotjarEvent }));
+vi.mock('./contentsquare', () => ({ contentsquareVariable: fake.contentsquareVariable }));
 
 /** Simula o PostHog terminando de carregar as flags. */
 function flagsLoaded(variant: unknown, context?: { errorsLoading?: boolean }) {
@@ -66,7 +66,7 @@ describe('useHeroImageVariant', () => {
     expect(result.current).toBe('test');
     expect(fake.getFeatureFlag).toHaveBeenCalledWith('hero-image');
     expect(fake.registerProperties).toHaveBeenCalledWith({ hero_variant_shown: 'test' });
-    expect(fake.hotjarEvent).toHaveBeenCalledWith('hero_variant_test');
+    expect(fake.contentsquareVariable).toHaveBeenCalledWith('hero_variant', 'test');
   });
 
   it('não muda depois de decidida, mesmo que as flags sejam recarregadas', () => {
@@ -123,7 +123,7 @@ describe('useHeroImageVariant', () => {
     expect(result.current).toBe('test');
     expect(fake.getFeatureFlag).not.toHaveBeenCalled();
     expect(fake.registerProperties).not.toHaveBeenCalled();
-    expect(fake.hotjarEvent).not.toHaveBeenCalled();
+    expect(fake.contentsquareVariable).not.toHaveBeenCalled();
   });
 });
 
