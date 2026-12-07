@@ -17,7 +17,7 @@ Aplicação **React + TypeScript (Vite)** que consome o [`spacex-backend`](../sp
 | `/lancamento/:id`    | detalhes de um lançamento                |
 | qualquer outro       | "Página não encontrada"                  |
 
-Também inclui um **teste A/B com PostHog** (imagem do foguete no destaque: com × sem) e o script do **Hotjar**, que hoje é a **Contentsquare** (o Hotjar foi incorporado a ela e não aceita mais contas novas).
+Também inclui um **teste A/B com PostHog** (dois desenhos do destaque: o clássico × o "modo missão") e o script do **Hotjar**, que hoje é a **Contentsquare** (o Hotjar foi incorporado a ela e não aceita mais contas novas).
 
 O frontend conversa **apenas** com o `spacex-backend`, nunca com a Launch Library 2 diretamente. As **imagens** são a exceção: o backend entrega os endereços e o crédito, e o navegador baixa os arquivos direto do servidor de arquivos da The Space Devs (não contam no limite da LL2).
 
@@ -90,7 +90,7 @@ Para ativar: criar no PostHog um experimento com a flag `hero-layout` e a métri
 ```
 src/
 ├── main.tsx                  ponto de entrada: inicia o analytics, providers e roteador
-├── router.tsx                rotas: / , /lancamento/:id e "não encontrada"
+├── router.tsx                rotas: /, /proximos, /passados, /lancamento/:id e "não encontrada"
 ├── App.tsx                   molde comum (Outlet, ScrollRestoration, rodapé)
 ├── pages/                    HomePage (as 4 seções), LaunchListPage (Ver todos), LaunchPage (detalhes), NotFoundPage, ErrorPage
 ├── config/env.ts             leitura das variáveis VITE_*
