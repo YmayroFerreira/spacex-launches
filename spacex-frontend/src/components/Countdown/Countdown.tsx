@@ -13,8 +13,10 @@ const pad = (value: number) => String(value).padStart(2, '0');
  *
  * Sem o "T-" na frente (visualmente poluía). Quando a hora prevista passa e a contagem
  * passa a subir, aparece "Desde a hora prevista", para não parecer que ainda falta tempo.
+ *
+ * size="large": números gigantes e centralizados (usado na versão B do teste A/B).
  */
-export function Countdown({ date }: { date: string }) {
+export function Countdown({ date, size = 'normal' }: { date: string; size?: 'normal' | 'large' }) {
   const countdown = getCountdown(date, useNow());
   const units = [
     { label: 'dias', value: countdown.days },
@@ -24,7 +26,11 @@ export function Countdown({ date }: { date: string }) {
   ];
 
   return (
-    <div role="timer" aria-label={describeCountdown(countdown)} className={styles.countdown}>
+    <div
+      role="timer"
+      aria-label={describeCountdown(countdown)}
+      className={`${styles.countdown} ${size === 'large' ? styles.large : ''}`}
+    >
       {countdown.sign === '+' && (
         <span className={styles.since} aria-hidden="true">
           Desde a hora prevista

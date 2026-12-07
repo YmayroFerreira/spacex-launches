@@ -1,4 +1,4 @@
-import { useHeroImageVariant } from '../analytics/heroVariant';
+import { useHeroVariant } from '../analytics/heroVariant';
 import { FeaturedLaunch } from '../components/FeaturedLaunch/FeaturedLaunch';
 import { LaunchPreviewSection } from '../components/LaunchPreviewSection/LaunchPreviewSection';
 import { NextLaunchHero } from '../components/NextLaunchHero/NextLaunchHero';
@@ -21,7 +21,7 @@ export function HomePage() {
   // Sempre a 1ª página: é a mesma entrada de cache do /launches/next e das páginas "Ver todos".
   const upcoming = useLaunchList('upcoming', 1);
   const past = useLaunchList('past', 1);
-  const heroVariant = useHeroImageVariant();
+  const heroVariant = useHeroVariant();
 
   return (
     <>

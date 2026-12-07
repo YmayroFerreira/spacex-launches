@@ -13,6 +13,10 @@ export type LaunchSection = 'next' | 'latest' | 'upcoming' | 'past' | 'upcoming_
 interface LaunchDetailsLinkProps {
   launch: Launch;
   section: LaunchSection;
+  /** Texto do link. Padrão: "Ver detalhes". */
+  label?: string;
+  /** "primary" = botão laranja grande (versão B do teste A/B). */
+  appearance?: 'default' | 'primary';
 }
 
 /**
@@ -25,16 +29,22 @@ interface LaunchDetailsLinkProps {
  * É um link (<a>), e não um botão, porque leva a outro endereço: dá para abrir em
  * nova aba, copiar o endereço, e o leitor de tela anuncia "link".
  */
-export function LaunchDetailsLink({ launch, section }: LaunchDetailsLinkProps) {
+export function LaunchDetailsLink({
+  launch,
+  section,
+  label = 'Ver detalhes',
+  appearance = 'default',
+}: LaunchDetailsLinkProps) {
   return (
     <Link
       to={paths.launch(launch.id)}
-      className={styles.link}
-      // Vários "Ver detalhes" na mesma página: o nome acessível diz DE QUAL lançamento é cada um.
-      aria-label={`Ver detalhes de ${launch.name}`}
+      className={`${styles.link} ${appearance === 'primary' ? styles.primary : ''}`}
+      // Vários links na mesma página: o nome acessível diz DE QUAL lançamento é cada um
+      // (e começa pelo texto visível, para quem usa comando de voz: "clicar em Ver detalhes").
+      aria-label={`${label} de ${launch.name}`}
       onClick={() => track(EVENTS.launchDetailsClicked, { launch_id: launch.id, launch_name: launch.name, section })}
     >
-      Ver detalhes <span aria-hidden="true">›</span>
+      {label} <span aria-hidden="true">›</span>
     </Link>
   );
 }

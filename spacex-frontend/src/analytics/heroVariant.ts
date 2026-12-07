@@ -5,11 +5,12 @@ import { FEATURE_FLAGS, isAnalyticsEnabled, posthog, registerProperties } from '
 /**
  * Teste A/B do destaque (hero).
  *
- * - control: destaque SEM a imagem do foguete (a versão "de sempre").
- * - test:    destaque COM a imagem do foguete.
+ * - control: o destaque clássico (painel à esquerda, ficha técnica e um link discreto "Ver detalhes").
+ * - test:    o destaque redesenhado em "modo missão" (foto do foguete ao fundo, tudo centralizado,
+ *            contagem regressiva gigante e um botão laranja grande "Acompanhar lançamento").
  *
- * Hipótese: a imagem chama atenção para o próximo lançamento e aumenta os
- * cliques em "Ver detalhes" (evento launch_details_clicked).
+ * Hipótese: um destaque mais imersivo, com uma chamada para ação clara, aumenta os
+ * cliques para abrir o lançamento (evento launch_details_clicked).
  */
 export type HeroVariant = 'control' | 'test';
 
@@ -71,7 +72,7 @@ function initialVariant(): HeroVariant | undefined {
  *
  * Depois de decidida, a variante não muda mais durante a visita.
  */
-export function useHeroImageVariant(): HeroVariant | undefined {
+export function useHeroVariant(): HeroVariant | undefined {
   // Inicializador "preguiçoso": roda só na primeira renderização.
   const [variant, setVariant] = useState(initialVariant);
 
@@ -97,7 +98,7 @@ export function useHeroImageVariant(): HeroVariant | undefined {
       // getFeatureFlag também envia o evento de exposição ($feature_flag_called, que os
       // experimentos novos do PostHog registram como $experiment_exposure): é o que diz
       // ao PostHog "esta pessoa entrou no experimento".
-      decide(toHeroVariant(posthog.getFeatureFlag(FEATURE_FLAGS.heroImage)));
+      decide(toHeroVariant(posthog.getFeatureFlag(FEATURE_FLAGS.heroLayout)));
     });
 
     return () => {

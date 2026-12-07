@@ -118,16 +118,21 @@ describe('página inicial', () => {
         ? jsonResponse({ data: { ...nextLaunch, imageUrl: 'https://example.com/foguete.jpg', imageCredit: 'SpaceX' } })
         : backend(url);
 
-    it('controle: sem PostHog configurado, o destaque não tem imagem', async () => {
+    it('controle: sem PostHog configurado, o destaque clássico (sem foto, ficha e "Ver detalhes")', async () => {
       renderApp(withImage);
       const hero = screen.getByRole('region', { name: 'Próximo lançamento' });
 
       await within(hero).findByText('Falcon 9 Block 5 | NROL-132');
+      expect(hero).toHaveAttribute('data-variant', 'control');
       expect(within(hero).queryByRole('img')).not.toBeInTheDocument();
+      expect(within(hero).getByText('Foguete')).toBeInTheDocument(); // a ficha técnica
+      expect(
+        within(hero).getByRole('link', { name: 'Ver detalhes de Falcon 9 Block 5 | NROL-132' }),
+      ).toBeInTheDocument();
       expect(within(hero).getByRole('timer')).toHaveAccessibleName(/^Tempo (até a decolagem|desde a hora prevista): /);
     });
 
-    it('teste: com ?ab=test o destaque mostra a imagem do foguete', async () => {
+    it('teste: com ?ab=test o destaque em "modo missão" (foto ao fundo e botão "Acompanhar lançamento")', async () => {
       window.history.replaceState(null, '', '/?ab=test');
       renderApp(withImage);
       const hero = screen.getByRole('region', { name: 'Próximo lançamento' });
@@ -135,7 +140,12 @@ describe('página inicial', () => {
       expect(
         await within(hero).findByRole('img', { name: 'Imagem do lançamento Falcon 9 Block 5 | NROL-132' }),
       ).toHaveAttribute('src', 'https://example.com/foguete.jpg');
+      expect(hero).toHaveAttribute('data-variant', 'test');
       expect(within(hero).getByText('Foto: SpaceX')).toBeInTheDocument();
+      expect(within(hero).queryByText('Foguete')).not.toBeInTheDocument(); // sem a ficha do controle
+      const cta = within(hero).getByRole('link', { name: 'Acompanhar lançamento de Falcon 9 Block 5 | NROL-132' });
+      expect(cta).toHaveAttribute('href', '/lancamento/next-1');
+      expect(within(hero).getByRole('timer')).toBeInTheDocument();
     });
   });
 

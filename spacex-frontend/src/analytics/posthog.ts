@@ -9,8 +9,8 @@ import { env } from '../config/env';
 
 /** Nomes das feature flags (definidas no painel do PostHog). */
 export const FEATURE_FLAGS = {
-  /** Teste A/B: mostrar ou não a imagem do foguete no destaque. */
-  heroImage: 'hero-image',
+  /** Teste A/B: destaque clássico (control) ou redesenhado em "modo missão" (test). */
+  heroLayout: 'hero-layout',
 } as const;
 
 /** Nomes dos eventos enviados ao PostHog. */

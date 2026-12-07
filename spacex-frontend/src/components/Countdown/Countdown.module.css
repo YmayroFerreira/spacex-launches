@@ -53,3 +53,48 @@
     padding: 0.4rem 0.5rem;
   }
 }
+
+/* Tamanho grande (versão B do teste A/B): centralizado e com números gigantes.
+   Grade de 4 colunas: os blocos nunca quebram em 3 + 1, só encolhem em telas estreitas.
+   container-type: a fonte dos números é medida pela largura da própria contagem (unidade cqi),
+   não pela da tela, então os dígitos sempre cabem nos blocos. */
+.large {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 8rem));
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.large .since {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.large .unit {
+  min-width: 0;
+  padding: 0.8rem 0.5rem 0.6rem;
+}
+
+.large .value {
+  font-size: clamp(1.6rem, 11cqi, 4.25rem);
+}
+
+.large .label {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 30rem) {
+  .large {
+    gap: 0.4rem;
+  }
+
+  .large .unit {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .large .label {
+    font-size: 0.625rem;
+  }
+}

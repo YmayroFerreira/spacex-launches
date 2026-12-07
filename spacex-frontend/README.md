@@ -34,7 +34,7 @@ cp .env.example .env   # ajuste VITE_API_URL se o backend estiver em outro ender
 npm run dev            # http://localhost:5173
 ```
 
-As duas versões do teste A/B podem ser vistas direto: `http://localhost:5173/?ab=test` (com imagem) e `?ab=control` (sem imagem).
+As duas versões do teste A/B podem ser vistas direto: `http://localhost:5173/?ab=test` ("modo missão") e `?ab=control` (destaque clássico).
 
 | Comando                              | O que faz                                               |
 | ------------------------------------ | ------------------------------------------------------- |
@@ -63,12 +63,14 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 
 ## Teste A/B
 
-|                  |                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| **Hipótese**     | Mostrar a imagem do foguete no destaque aumenta o interesse pelo próximo lançamento.                   |
-| **Feature flag** | `hero-image`, variantes `control` (sem imagem) e `test` (com imagem), 50/50                            |
-| **Métrica**      | evento `launch_details_clicked` (clique em "Ver detalhes"), com `launch_id`, `launch_name` e `section` |
-| **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida             |
+|                  |                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Hipótese**     | Um destaque mais imersivo e com uma chamada clara aumenta os cliques que levam aos detalhes do lançamento.                     |
+| **Feature flag** | `hero-layout`, variantes `control` e `test`, 50/50                                                                             |
+| **Controle (A)** | destaque clássico: texto à esquerda, ficha técnica (foguete, local, órbita), link "Ver detalhes"                               |
+| **Teste (B)**    | "modo missão": foto do foguete ao fundo, tudo centralizado, contagem regressiva gigante, botão laranja "Acompanhar lançamento" |
+| **Métrica**      | evento `launch_details_clicked` (clique que abre os detalhes, nas duas versões), com `launch_id`, `launch_name` e `section`    |
+| **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida                                     |
 
 Cuidados de implementação (`src/analytics/heroVariant.ts`):
 
@@ -79,7 +81,7 @@ Cuidados de implementação (`src/analytics/heroVariant.ts`):
 - **`?ab=test|control`:** força a variante para demonstração, sem enviar nada ao PostHog.
 - **Sem chave:** controle imediato; o site funciona normalmente.
 
-Para ativar: criar no PostHog um experimento com a flag `hero-image` e a métrica `launch_details_clicked`, e preencher `VITE_POSTHOG_KEY`.
+Para ativar: criar no PostHog um experimento com a flag `hero-layout` e a métrica `launch_details_clicked`, e preencher `VITE_POSTHOG_KEY`.
 
 ---
 
@@ -137,7 +139,7 @@ Fluxo: **componente → hook (React Query) → `api/client.ts` → spacex-backen
 
 88 testes (Vitest + Testing Library + jsdom). Nenhum acessa a rede: o `fetch` e o PostHog são substituídos por versões falsas.
 
-- `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", destaque com e sem imagem, prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
+- `App.test.tsx`: o app inteiro com as rotas reais num roteador em memória (as 4 seções, troca de página gravada na URL, erro com "Tentar novamente", as duas versões do destaque (A/B), prévia de 5 e "Ver todos", paginação pela URL e pelos links, página inexistente, ida e volta da página de detalhes **sem chamada extra à API**, link direto, 404).
 - `components/Pagination/Pagination.test.tsx`: números × campo, destinos dos links, pontas desabilitadas, digitar a página, valor fora do intervalo ou vazio.
 - `analytics/heroVariant.test.ts`: variante do PostHog, variante congelada, tempo limite (relógio falso), falha ao carregar flags, PostHog desligado, `?ab=` e variante lembrada ao voltar à página.
 - `components/LaunchDetailsLink/LaunchDetailsLink.test.tsx`: link para `/lancamento/:id`; o clique envia `launch_details_clicked` uma vez e abre a página.

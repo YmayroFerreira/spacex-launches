@@ -14,17 +14,13 @@
   --hud-line: rgb(111 208 255 / 0.8);
 }
 
-.layout {
+/* ---------- Versão A (control): painel clássico, alinhado à esquerda ---------- */
+
+/* Um "planeta" e uma órbita desenhados só com gradientes no canto direito (decoração, não foto). */
+.classic {
   position: relative;
   flex: 1;
   min-height: 24rem;
-}
-
-/*
- * Controle (sem foto): um "planeta" e uma órbita desenhados só com gradientes no canto direito.
- * Decoração abstrata, não uma foto: a diferença testada no A/B continua sendo a imagem do foguete.
- */
-.withoutImage {
   background:
     radial-gradient(circle at 105% 120%, rgb(124 196 255 / 0.25) 0 18%, transparent 18.5%),
     radial-gradient(circle at 105% 120%, transparent 0 34%, rgb(124 196 255 / 0.18) 34.2% 34.6%, transparent 34.8%),
@@ -32,31 +28,49 @@
     linear-gradient(135deg, var(--color-surface-raised), var(--color-surface-solid));
 }
 
-/* Teste (com foto): a foto ocupa o destaque inteiro, atrás do texto. */
-.withImage {
-  min-height: 26rem;
+.info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: 2.25rem 2.5rem 2.5rem;
 }
 
-.media {
+/* ---------- Versão B (test): "modo missão", centralizado, com foto ao fundo ---------- */
+
+/* Sem foto, o fundo é um "brilho de motor" laranja subindo do rodapé. */
+.mission {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 30rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 115%, rgb(255 155 74 / 0.3), transparent 70%),
+    linear-gradient(180deg, var(--color-surface-raised), var(--color-surface-solid));
+}
+
+.missionMedia {
   position: absolute;
   inset: 0;
   margin: 0;
 }
 
-.media img {
+.missionMedia img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* o texto fica à esquerda, então mostramos mais da direita da foto */
-  object-position: 70% center;
 }
 
-/* Escurece a foto do lado do texto, para o texto continuar legível sobre qualquer imagem. */
-.media::after {
+/* Escurece a foto por igual (mais nas bordas), para o texto centralizado ficar legível sobre qualquer imagem. */
+.missionMedia::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(5 7 13 / 0.95) 0%, rgb(5 7 13 / 0.75) 45%, rgb(5 7 13 / 0.15) 100%);
+  background: radial-gradient(ellipse at center, rgb(5 7 13 / 0.55) 0%, rgb(5 7 13 / 0.85) 100%);
 }
 
 .credit {
@@ -68,19 +82,45 @@
   color: rgb(255 255 255 / 0.7);
 }
 
-.info {
+.missionInfo {
   position: relative; /* acima da foto */
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  max-width: 48rem;
-  padding: 2.25rem 2.5rem 2.5rem;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 52rem;
+  padding: 2.5rem 1.5rem;
 }
+
+.missionName {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.6);
+}
+
+.missionSubtitle {
+  margin: -0.4rem 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Peças comuns às duas versões ---------- */
 
 .eyebrowRow {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.centered {
+  justify-content: center;
 }
 
 /* "● PRÓXIMO LANÇAMENTO": o ponto pisca devagar, como um indicador de painel ligado. */
@@ -180,24 +220,16 @@
   text-align: center;
 }
 
-/* Telas estreitas: foto como faixa no topo, texto embaixo. */
 @media (max-width: 48rem) {
-  .media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-  }
-
-  .media::after {
-    background: linear-gradient(180deg, transparent 50%, var(--color-surface-solid) 100%);
-  }
-
   .info {
     padding: 1.5rem 1.25rem 1.75rem;
   }
-}
 
-@media (max-width: 48rem) {
-  .withImage {
+  .mission {
     min-height: 0;
+  }
+
+  .missionInfo {
+    padding: 2rem 1rem;
   }
 }

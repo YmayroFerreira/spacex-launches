@@ -5,7 +5,7 @@ import {
   HERO_VARIANT_TIMEOUT_MS,
   readVariantOverride,
   toHeroVariant,
-  useHeroImageVariant,
+  useHeroVariant,
 } from './heroVariant';
 
 /**
@@ -28,7 +28,7 @@ const fake = vi.hoisted(() => ({
 }));
 
 vi.mock('./posthog', () => ({
-  FEATURE_FLAGS: { heroImage: 'hero-image' },
+  FEATURE_FLAGS: { heroLayout: 'hero-layout' },
   isAnalyticsEnabled: () => fake.enabled,
   registerProperties: fake.registerProperties,
   posthog: {
@@ -56,21 +56,21 @@ beforeEach(() => {
   forgetHeroVariant(); // cada teste é uma visita nova
 });
 
-describe('useHeroImageVariant', () => {
+describe('useHeroVariant', () => {
   it('começa indefinida e usa a variante sorteada pelo PostHog', () => {
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
     expect(result.current).toBeUndefined();
 
     flagsLoaded('test');
 
     expect(result.current).toBe('test');
-    expect(fake.getFeatureFlag).toHaveBeenCalledWith('hero-image');
+    expect(fake.getFeatureFlag).toHaveBeenCalledWith('hero-layout');
     expect(fake.registerProperties).toHaveBeenCalledWith({ hero_variant_shown: 'test' });
     expect(fake.contentsquareVariable).toHaveBeenCalledWith('hero_variant', 'test');
   });
 
   it('não muda depois de decidida, mesmo que as flags sejam recarregadas', () => {
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
     flagsLoaded('test');
     flagsLoaded('control');
 
@@ -79,11 +79,11 @@ describe('useHeroImageVariant', () => {
   });
 
   it('lembra a variante ao voltar para a página, sem perguntar nem reportar de novo', () => {
-    const first = renderHook(() => useHeroImageVariant());
+    const first = renderHook(() => useHeroVariant());
     flagsLoaded('test');
     first.unmount(); // a pessoa abriu os detalhes de um lançamento
 
-    const second = renderHook(() => useHeroImageVariant()); // e voltou
+    const second = renderHook(() => useHeroVariant()); // e voltou
 
     expect(second.result.current).toBe('test'); // na hora, sem "Carregando…"
     expect(fake.listeners.size).toBe(0);
@@ -93,7 +93,7 @@ describe('useHeroImageVariant', () => {
 
   it('cai no controle se o PostHog demorar demais', () => {
     vi.useFakeTimers();
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
 
     act(() => vi.advanceTimersByTime(HERO_VARIANT_TIMEOUT_MS));
 
@@ -103,14 +103,14 @@ describe('useHeroImageVariant', () => {
   });
 
   it('cai no controle se o PostHog falhar ao carregar as flags', () => {
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
     flagsLoaded(undefined, { errorsLoading: true });
     expect(result.current).toBe('control');
   });
 
   it('usa o controle na hora quando o PostHog está desligado (sem chave)', () => {
     fake.enabled = false;
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
 
     expect(result.current).toBe('control');
     expect(fake.listeners.size).toBe(0);
@@ -118,7 +118,7 @@ describe('useHeroImageVariant', () => {
 
   it('respeita ?ab=test na URL sem consultar nem avisar o PostHog', () => {
     window.history.replaceState(null, '', '/?ab=test');
-    const { result } = renderHook(() => useHeroImageVariant());
+    const { result } = renderHook(() => useHeroVariant());
 
     expect(result.current).toBe('test');
     expect(fake.getFeatureFlag).not.toHaveBeenCalled();
