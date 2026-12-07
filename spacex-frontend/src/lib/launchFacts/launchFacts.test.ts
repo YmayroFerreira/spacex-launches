@@ -15,7 +15,7 @@ describe('launchFacts', () => {
       'Local',
       'Janela',
       'Situação',
-    ]); // sem "Chance de clima" (probability: null) nem "Motivo da falha" (failReason: null)
+    ]);
   });
 
   it('formata a probabilidade e mostra o motivo da falha quando existem', () => {
@@ -27,7 +27,6 @@ describe('launchFacts', () => {
 });
 
 describe('formatWindow', () => {
-  // Fuso fixo para o teste dar o mesmo resultado em qualquer máquina.
   const UTC = 'UTC';
 
   it('mesmo dia: a data aparece uma vez só', () => {

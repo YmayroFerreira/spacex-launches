@@ -2,18 +2,15 @@ import hud from '../../styles/hud.module.css';
 import styles from './StatsBar.module.css';
 
 interface StatsBarProps {
-  /** Totais que já vêm no pagination das listas: nenhuma chamada extra à API. */
   upcomingTotal: number | undefined;
   pastTotal: number | undefined;
 }
 
-/** Enquanto o total não chega, um "—" (sinal de que está carregando, não de que é zero). */
 function Value({ value }: { value: number | undefined }) {
   if (value === undefined) return <>—</>;
   return <>{value.toLocaleString('pt-BR')}</>;
 }
 
-/** Números do topo da página: quantos lançamentos vêm por aí e quantos já aconteceram. */
 export function StatsBar({ upcomingTotal, pastTotal }: StatsBarProps) {
   return (
     <dl className={styles.stats}>

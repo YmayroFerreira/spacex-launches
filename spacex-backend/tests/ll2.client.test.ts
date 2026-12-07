@@ -8,10 +8,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 function setup(fetchImpl: () => Promise<Response>) {
-  // fetch falso: devolve a resposta que o teste quiser, sem acessar a internet.
   const fetchFn = vi.fn<typeof fetch>(fetchImpl);
   const client = createLl2Client({
-    baseUrl: 'https://ll.example.com/2.3.0/', // a barra final é removida pelo client
+    baseUrl: 'https://ll.example.com/2.3.0/',
     spacexId: 121,
     timeoutMs: 1000,
     fetchFn,

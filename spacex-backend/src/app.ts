@@ -15,21 +15,12 @@ export interface AppDependencies {
   launchesService: LaunchesService;
 }
 
-/**
- * Monta a aplicação sem iniciar o servidor.
- * Separar "montar" de "escutar a porta" permite testar as rotas com app.inject(),
- * sem abrir porta de rede.
- *
- * `dependencies` permite que os testes troquem peças reais por falsas.
- */
 export async function buildApp(env: Env, dependencies: Partial<AppDependencies> = {}): Promise<FastifyInstance> {
   const app = Fastify({
     logger: env.NODE_ENV === 'test' ? false : { level: env.LOG_LEVEL },
-    // Atrás de um proxy, o IP da conexão é o do proxy; o do cliente vem no cabeçalho X-Forwarded-For.
     trustProxy: env.TRUST_PROXY,
   });
 
-  // Composição: aqui as peças reais são criadas e ligadas umas às outras.
   const launchesService =
     dependencies.launchesService ??
     createLaunchesService({
@@ -47,16 +38,12 @@ export async function buildApp(env: Env, dependencies: Partial<AppDependencies> 
     methods: ['GET'],
   });
 
-  // Limite por IP: protege a NOSSA API contra excesso de tráfego de um mesmo cliente.
-  // Não protege a cota da LL2 (15 req/h): para isso o cache precisa buscar em blocos fixos (ver GUIA-BACKEND 7.3).
   await app.register(rateLimit, {
     max: env.RATE_LIMIT_MAX,
     timeWindow: env.RATE_LIMIT_WINDOW_MS,
-    allowList: (request) => request.url === '/health', // a checagem da plataforma de deploy não conta
-    // O objeto devolvido aqui é lançado como erro e passa pelo setErrorHandler abaixo.
+    allowList: (request) => request.url === '/health',
     errorResponseBuilder: (_request, context) => ({
       statusCode: 429,
-      // context.ttl = milissegundos até a janela reiniciar.
       message: `Muitas requisições. Tente novamente em ${Math.ceil(context.ttl / 1000)} segundos.`,
     }),
   });
@@ -82,7 +69,6 @@ export async function buildApp(env: Env, dependencies: Partial<AppDependencies> 
       });
     }
 
-    // Outros erros 4xx (ex.: 429 do limite por IP) seguem com o status original.
     const { statusCode, message } = error as { statusCode?: unknown; message?: unknown };
     if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
       return reply.status(statusCode).send({
@@ -91,7 +77,6 @@ export async function buildApp(env: Env, dependencies: Partial<AppDependencies> 
       });
     }
 
-    // Qualquer outro erro é inesperado: registra no log e não expõe detalhes internos ao cliente.
     request.log.error({ err: error }, 'Erro inesperado');
     return reply.status(500).send({ error: 'Internal Server Error', message: 'Erro interno do servidor' });
   });

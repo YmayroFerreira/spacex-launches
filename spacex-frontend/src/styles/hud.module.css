@@ -1,15 +1,3 @@
-/*
- * Peças visuais do tema HUD, reaproveitadas por vários componentes.
- * Uso no TSX: className={`${hud.frame} ${styles.card}`}.
- */
-
-/*
- * Moldura de painel: cantoneiras (um "L") nos quatro cantos, como num visor de nave.
- * Fica no ::after, por cima do conteúdo (inclusive de fotos), sem capturar cliques.
- * São 8 degradês de cor sólida, 2 traços por canto: nenhuma imagem para baixar.
- * A cor vem da variável --hud-line, que o componente pode trocar (ex.: no :hover).
- * Atenção: quem usa .frame não pode usar o próprio ::after para outra coisa.
- */
 .frame {
   position: relative;
 }
@@ -35,7 +23,6 @@
   background-repeat: no-repeat;
 }
 
-/* Rótulo pequeno de "telemetria": monoespaçado, maiúsculo e espaçado. */
 .label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -44,10 +31,6 @@
   text-transform: uppercase;
 }
 
-/*
- * Texto só para leitores de tela: some da tela, mas continua no HTML e é lido.
- * (Com display: none, o leitor de tela também o ignoraria.)
- */
 .srOnly {
   position: absolute;
   width: 1px;

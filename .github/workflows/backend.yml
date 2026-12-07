@@ -1,5 +1,3 @@
-# Integração contínua do backend: a cada push ou pull request que mexa no backend,
-# o GitHub instala as dependências e roda checagem de tipos, lint, testes e build.
 name: Backend CI
 
 on:

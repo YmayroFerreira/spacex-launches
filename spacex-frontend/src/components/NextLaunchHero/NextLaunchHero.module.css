@@ -1,6 +1,5 @@
 .hero {
   position: relative;
-  /* coluna flexível: o conteúdo acompanha a altura do destaque, que estica até a do card ao lado */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -10,13 +9,9 @@
   box-shadow:
     0 0 0 1px rgb(111 208 255 / 0.05),
     0 30px 80px -40px rgb(56 140 220 / 0.7);
-  /* Cantoneiras do destaque um pouco maiores e mais acesas que as dos cards. */
   --hud-line: rgb(111 208 255 / 0.8);
 }
 
-/* ---------- Versão A (control): painel clássico, alinhado à esquerda ---------- */
-
-/* Um "planeta" e uma órbita desenhados só com gradientes no canto direito (decoração, não foto). */
 .classic {
   position: relative;
   flex: 1;
@@ -37,9 +32,6 @@
   padding: 2.25rem 2.5rem 2.5rem;
 }
 
-/* ---------- Versão B (test): "modo missão", centralizado, com foto ao fundo ---------- */
-
-/* Sem foto, o fundo é um "brilho de motor" laranja subindo do rodapé. */
 .mission {
   position: relative;
   display: flex;
@@ -65,7 +57,6 @@
   object-fit: cover;
 }
 
-/* Escurece a foto por igual (mais nas bordas), para o texto centralizado ficar legível sobre qualquer imagem. */
 .missionMedia::after {
   content: '';
   position: absolute;
@@ -83,7 +74,7 @@
 }
 
 .missionInfo {
-  position: relative; /* acima da foto */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -111,8 +102,6 @@
   text-transform: uppercase;
 }
 
-/* ---------- Peças comuns às duas versões ---------- */
-
 .eyebrowRow {
   display: flex;
   align-items: center;
@@ -123,7 +112,6 @@
   justify-content: center;
 }
 
-/* "● PRÓXIMO LANÇAMENTO": o ponto pisca devagar, como um indicador de painel ligado. */
 .eyebrow {
   display: flex;
   align-items: center;
@@ -178,7 +166,6 @@
   color: var(--color-muted);
 }
 
-/* Foguete / local / órbita: separados por um fio, como colunas de um painel. */
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -209,7 +196,6 @@
   padding: 2rem 2.5rem;
 }
 
-/* Carregando: a mesma altura do destaque, para a página não "pular" quando os dados chegam. */
 .loading {
   display: flex;
   flex: 1;

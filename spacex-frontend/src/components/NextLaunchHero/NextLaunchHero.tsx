@@ -14,21 +14,11 @@ import styles from './NextLaunchHero.module.css';
 
 interface NextLaunchHeroProps {
   query: UseQueryResult<Launch>;
-  /** Variante do teste A/B; undefined enquanto não foi decidida. */
   variant: HeroVariant | undefined;
 }
 
 const TITLE = 'Próximo lançamento';
 
-/**
- * Destaque do topo da página: o próximo lançamento, com contagem regressiva.
- *
- * É aqui que o teste A/B acontece, com dois desenhos diferentes do destaque:
- * - control → ClassicHero: o painel "de sempre", alinhado à esquerda, com a ficha e um link discreto;
- * - test    → MissionHero: "modo missão", com a foto do foguete ao fundo, tudo centralizado,
- *             contagem regressiva gigante e um botão laranja grande "Acompanhar lançamento".
- * Os dois levam à mesma página de detalhes e contam o mesmo clique (launch_details_clicked).
- */
 export function NextLaunchHero({ query, variant }: NextLaunchHeroProps) {
   const { data: launch, error } = query;
 
@@ -40,8 +30,6 @@ export function NextLaunchHero({ query, variant }: NextLaunchHeroProps) {
       </div>
     );
   } else if (!launch || !variant) {
-    // "Carregando…" enquanto os dados OU a variante não chegaram: assim ninguém vê
-    // uma versão e, um instante depois, a outra ("flicker").
     content = (
       <div className={styles.loading}>
         <LoadingState label="Carregando o próximo lançamento…" />
@@ -78,7 +66,6 @@ function LaunchMeta({ launch, centered = false }: { launch: Launch; centered?: b
   );
 }
 
-/** Versão A (control): painel alinhado à esquerda, com a ficha técnica e o link "Ver detalhes". */
 function ClassicHero({ launch }: { launch: Launch }) {
   return (
     <div className={styles.classic}>
@@ -116,13 +103,7 @@ function ClassicHero({ launch }: { launch: Launch }) {
   );
 }
 
-/**
- * Versão B (test), "modo missão": foto ao fundo, tudo centralizado, contagem gigante
- * e um botão de destaque. Sem foto (ou se ela falhar), o fundo vira um degradê, e o
- * layout continua claramente diferente do controle.
- */
 function MissionHero({ launch }: { launch: Launch }) {
-  // Se a imagem falhar ao carregar, some com ela em vez de mostrar um ícone quebrado.
   const [imageFailed, setImageFailed] = useState(false);
   const image = launch.imageUrl && !imageFailed ? launch.imageUrl : null;
   const place = launch.launchPad ? (launch.launchPad.location ?? launch.launchPad.name) : null;

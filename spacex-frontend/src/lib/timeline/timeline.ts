@@ -2,25 +2,11 @@ import type { Launch } from '../../api/types';
 import { displayTimeZone, parsePrecision } from '../precision/precision';
 
 export interface LaunchGroup {
-  /** Identificador estável do grupo (ex.: '2026-12', '2026-T4' ou '2027'). */
   key: string;
-  /** Título exibido (ex.: 'Dezembro de 2026', '4º trimestre de 2026' ou '2027 (mês a definir)'). */
   label: string;
   launches: Launch[];
 }
 
-/**
- * Agrupa os lançamentos de uma página pelo período em que acontecem, para a linha do tempo.
- *
- * Quem tem data conhecida (hora, dia, semana ou mês) entra no grupo do mês. Quem só tem
- * trimestre, semestre ou ano ganha um grupo próprio: "4º trimestre de 2026" NÃO é
- * "dezembro de 2026", mesmo que a LL2 guarde os dois como 31/12/2026 (ela usa o último
- * dia do período como data provisória, e por isso eles chegam intercalados).
- *
- * Os grupos saem na ordem em que aparecem pela primeira vez, e cada lançamento mantém
- * a ordem que veio do backend dentro do seu grupo. Um Map junta itens do mesmo grupo
- * mesmo quando não são vizinhos, e garante que cada grupo (e cada key do React) é único.
- */
 export function groupByPeriod(launches: Launch[], timeZone?: string): LaunchGroup[] {
   const groups = new Map<string, LaunchGroup>();
 

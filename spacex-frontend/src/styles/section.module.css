@@ -4,7 +4,6 @@
   gap: 1.25rem;
 }
 
-/* Cabeçalho da prévia: título e subtítulo à esquerda, "Ver todos" à direita. */
 .headerRow {
   display: flex;
   flex-wrap: wrap;
@@ -19,7 +18,6 @@
   gap: 0.25rem;
 }
 
-/* "Ver todos": o mesmo botão de painel do "Ver detalhes". */
 .seeAll {
   display: inline-flex;
   align-items: center;
@@ -53,7 +51,6 @@
   color: var(--color-muted);
 }
 
-/* Título em Orbitron, com um traço laranja aceso à esquerda, no estilo "painel de controle". */
 .title {
   display: flex;
   align-items: center;
@@ -90,7 +87,6 @@
 
 .grid {
   display: grid;
-  /* 13rem: na largura máxima cabem 5 cards por linha (a prévia vira 1 linha; a página, 2). */
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: 1.25rem;
   margin: 0;

@@ -11,7 +11,6 @@ interface FeaturedLaunchProps {
   query: UseQueryResult<Launch>;
 }
 
-/** Seção com um único lançamento (usada para o último lançamento). */
 export function FeaturedLaunch({ title, section, query }: FeaturedLaunchProps) {
   return (
     <section className={styles.section} aria-label={title}>

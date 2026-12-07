@@ -1,37 +1,19 @@
 import { useEffect, useRef } from 'react';
 import styles from './Starfield.module.css';
 
-/**
- * Céu estrelado animado, atrás de todas as páginas.
- *
- * Um <canvas> escrito à mão, sem biblioteca: são ~200 pontos, e uma lib de partículas
- * (ex.: tsParticles) pesaria dezenas de kB para fazer o mesmo.
- * - Profundidade: cada estrela tem uma "distância" (depth). As mais próximas são maiores,
- *   mais claras e andam mais rápido, o que dá a sensação de 3D (paralaxe).
- * - Movimento: deriva lenta para a esquerda, cintilar suave e um leve deslocamento ao rolar a página.
- * - Acessibilidade: quem pede menos movimento no sistema vê as estrelas paradas.
- * - Custo: o requestAnimationFrame para sozinho quando a aba fica em segundo plano.
- */
-
 interface Star {
-  /** Posição de 0 a 1 (fração da tela): continua válida quando a janela muda de tamanho. */
   x: number;
   y: number;
-  /** 0.2 (longe) a 1 (perto). */
   depth: number;
   radius: number;
   color: string;
-  /** Fase e velocidade do cintilar, diferentes para cada estrela. */
   phase: number;
   twinkleSpeed: number;
 }
 
-/** Estrelas por pixel² da tela (e um teto, para telas enormes). */
 const DENSITY = 1 / 6500;
 const MAX_STARS = 320;
-/** Velocidade da deriva da camada mais próxima, em pixels por segundo. */
 const DRIFT_SPEED = 5;
-/** Quanto as estrelas sobem ao rolar a página (fração da rolagem, na camada mais próxima). */
 const SCROLL_PARALLAX = 0.06;
 const COLORS = ['255 255 255', '255 255 255', '200 225 255', '255 225 200'];
 
@@ -56,7 +38,6 @@ export function Starfield() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    // Sem suporte a canvas (ex.: jsdom nos testes): fica só o fundo em CSS.
     if (!canvas || !context) return;
 
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -68,7 +49,6 @@ export function Starfield() {
 
     function resize() {
       if (!canvas || !context) return;
-      // Telas de alta densidade (retina): desenha com mais pixels para não ficar borrado (no máximo 2x).
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
@@ -85,7 +65,6 @@ export function Starfield() {
 
       for (const star of stars) {
         const twinkle = reduceMotion ? 1 : 0.7 + 0.3 * Math.sin((time / 1000) * star.twinkleSpeed + star.phase);
-        // Rolar a página sobe as estrelas, mais as próximas que as distantes; o "% 1" dá a volta na tela.
         const y = (((star.y - (scroll * SCROLL_PARALLAX * star.depth) / height) % 1) + 1) % 1;
         context.globalAlpha = (0.25 + 0.75 * star.depth) * twinkle;
         context.fillStyle = `rgb(${star.color})`;
@@ -96,7 +75,6 @@ export function Starfield() {
     }
 
     function tick(time: number) {
-      // Limite de 0,1 s: ao voltar para a aba, as estrelas não dão um "salto".
       const seconds = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
       for (const star of stars) {
@@ -110,13 +88,11 @@ export function Starfield() {
     resize();
     window.addEventListener('resize', resize);
     if (reduceMotion) {
-      // Sem animação contínua, mas a paralaxe da rolagem continua (é o usuário que move).
       window.addEventListener('scroll', resize, { passive: true });
     } else {
       frame = requestAnimationFrame(tick);
     }
 
-    // Limpeza: para a animação e os ouvintes quando o componente sai da tela.
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
@@ -124,7 +100,6 @@ export function Starfield() {
     };
   }, []);
 
-  // Decorativo: aria-hidden para o leitor de tela ignorar.
   return (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: um <canvas> sem tabIndex não recebe foco; a regra o trata como interativo por engano
     <canvas ref={canvasRef} className={styles.starfield} aria-hidden="true" />

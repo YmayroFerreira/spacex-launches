@@ -15,21 +15,11 @@ import hud from '../styles/hud.module.css';
 import styles from './LaunchPage.module.css';
 import { NotFoundPage } from './NotFoundPage';
 
-/**
- * Página de detalhes (/lancamento/:id): tudo o que a API tem sobre um lançamento.
- *
- * Substitui o antigo painel que abria dentro do card: abrir o painel esticava o card
- * e, com ele, os vizinhos da mesma linha. Uma página própria tem espaço para a foto
- * grande e a ficha completa, e ganha um endereço que pode ser compartilhado.
- */
 export function LaunchPage() {
-  // O :id da rota. O "?? ''" só satisfaz o TypeScript: esta página só é usada na rota que tem :id.
   const { id = '' } = useParams();
   const query = useLaunch(id);
   const { data: launch, error } = query;
 
-  // 404 (não existe ou não é da SpaceX) e 400 (id em formato inválido): para quem
-  // usa o site, os dois querem dizer "este endereço não leva a lançamento nenhum".
   if (!launch && error instanceof ApiError && (error.status === 404 || error.status === 400)) {
     return (
       <NotFoundPage
@@ -51,20 +41,12 @@ export function LaunchPage() {
   );
 }
 
-/**
- * "Voltar". Se a pessoa veio da página inicial, volta no histórico (navigate(-1)):
- * assim o navegador devolve a mesma rolagem e a mesma página das listas.
- * Se ela abriu este endereço direto (link compartilhado, F5), não há "antes" dentro
- * do app, e o link leva para a página inicial.
- */
 function BackLink() {
   const navigate = useNavigate();
   const location = useLocation();
-  // 'default' é a chave da PRIMEIRA página aberta nesta aba do app.
   const cameFromApp = location.key !== 'default';
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    // Ctrl/Cmd/Shift+clique (abrir em nova aba/janela): deixa o navegador fazer o normal.
     const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0;
     if (cameFromApp && !opensElsewhere) {
       event.preventDefault();
@@ -82,9 +64,7 @@ function BackLink() {
 function LaunchView({ launch }: { launch: Launch }) {
   useDocumentTitle(launch.name);
 
-  // Se a foto falhar ao carregar, mostra o degradê no lugar de um ícone quebrado.
   const [imageFailed, setImageFailed] = useState(false);
-  // Hora em que a página abriu: decide se ainda faz sentido mostrar a contagem regressiva.
   const [openedAt] = useState(Date.now);
 
   const image = imageFailed ? null : launch.imageUrl;
@@ -94,7 +74,6 @@ function LaunchView({ launch }: { launch: Launch }) {
   return (
     <article className={styles.launch}>
       <figure className={image ? styles.media : styles.placeholder}>
-        {/* Aqui a foto aparece para todos: o teste A/B é só do destaque da página inicial. */}
         {image && <img src={image} alt={`Imagem do lançamento ${launch.name}`} onError={() => setImageFailed(true)} />}
         {image && launch.imageCredit && <figcaption className={styles.credit}>Foto: {launch.imageCredit}</figcaption>}
       </figure>

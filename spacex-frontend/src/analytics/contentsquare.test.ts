@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** O ID da tag vem do env; cada teste escolhe o seu e importa o módulo do zero. */
 const fakeEnv = vi.hoisted(() => ({ contentsquare: { tagId: undefined as string | undefined } }));
 vi.mock('../config/env', () => ({ env: fakeEnv }));
 

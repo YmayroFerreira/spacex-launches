@@ -7,7 +7,7 @@
 
 .stat {
   display: flex;
-  flex-direction: column-reverse; /* número em cima, rótulo embaixo, sem mudar a ordem do HTML */
+  flex-direction: column-reverse;
   min-width: 11rem;
   padding: 0.85rem 1.25rem 0.75rem;
   border: 1px solid var(--color-border);
@@ -24,7 +24,6 @@
   color: var(--color-muted);
 }
 
-/* Número em Orbitron, aceso como um mostrador. */
 .stat dd {
   margin: 0;
   font-family: var(--font-display);
@@ -35,7 +34,6 @@
   text-shadow: 0 0 14px var(--color-accent-glow);
 }
 
-/* Celular: os dois números lado a lado, com a mesma largura (o rótulo quebra em duas linhas). */
 @media (max-width: 40rem) {
   .stats {
     display: grid;

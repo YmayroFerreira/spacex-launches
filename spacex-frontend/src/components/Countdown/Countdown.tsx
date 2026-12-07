@@ -4,18 +4,6 @@ import styles from './Countdown.module.css';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/**
- * Contagem regressiva em blocos (dias | horas | min | seg), atualizada a cada segundo.
- *
- * role="timer" diz ao leitor de tela que é um relógio, SEM anunciar cada segundo.
- * O aria-label traz a versão em texto corrido; os blocos visuais ficam escondidos
- * do leitor (aria-hidden), porque "02 dias 04 horas" lido bloco a bloco confunde.
- *
- * Sem o "T-" na frente (visualmente poluía). Quando a hora prevista passa e a contagem
- * passa a subir, aparece "Desde a hora prevista", para não parecer que ainda falta tempo.
- *
- * size="large": números gigantes e centralizados (usado na versão B do teste A/B).
- */
 export function Countdown({ date, size = 'normal' }: { date: string; size?: 'normal' | 'large' }) {
   const countdown = getCountdown(date, useNow());
   const units = [

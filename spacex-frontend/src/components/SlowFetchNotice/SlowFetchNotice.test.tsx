@@ -3,7 +3,6 @@ import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SLOW_FETCH_MS, SlowFetchNotice } from './SlowFetchNotice';
 
-/** Uma consulta que nunca termina: simula o backend "dormindo". */
 function renderWithEndlessFetch() {
   const client = new QueryClient();
   void client.prefetchQuery({ queryKey: ['lenta'], queryFn: () => new Promise(() => {}) });

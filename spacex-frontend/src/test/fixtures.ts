@@ -1,7 +1,5 @@
 import type { Launch, PaginatedLaunches } from '../api/types';
 
-/** Lançamentos de exemplo no formato do spacex-backend (baseados em respostas reais). */
-
 export const nextLaunch: Launch = {
   id: 'next-1',
   name: 'Falcon 9 Block 5 | NROL-132',
@@ -47,7 +45,6 @@ export function page(launches: Launch[], overrides: Partial<PaginatedLaunches['p
   };
 }
 
-/** Resposta JSON como o fetch devolveria. */
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }

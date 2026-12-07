@@ -36,7 +36,7 @@ describe('toLaunch', () => {
       imageCredit: 'SpaceX',
       probability: null,
       webcastLive: false,
-      failReason: null, // a LL2 manda "" e normalizamos para null
+      failReason: null,
     });
   });
 

@@ -8,11 +8,6 @@ import {
   useHeroVariant,
 } from './heroVariant';
 
-/**
- * O PostHog de verdade é trocado por um falso: o teste controla QUANDO as flags
- * "chegam" e com qual valor, sem rede. vi.hoisted cria os objetos antes do vi.mock,
- * que o Vitest move para o topo do arquivo.
- */
 type FlagsCallback = (
   flags: string[],
   variants: Record<string, unknown>,
@@ -42,7 +37,6 @@ vi.mock('./posthog', () => ({
 
 vi.mock('./contentsquare', () => ({ contentsquareVariable: fake.contentsquareVariable }));
 
-/** Simula o PostHog terminando de carregar as flags. */
 function flagsLoaded(variant: unknown, context?: { errorsLoading?: boolean }) {
   fake.getFeatureFlag.mockReturnValue(variant);
   act(() => {
@@ -53,7 +47,7 @@ function flagsLoaded(variant: unknown, context?: { errorsLoading?: boolean }) {
 beforeEach(() => {
   fake.enabled = true;
   fake.listeners.clear();
-  forgetHeroVariant(); // cada teste é uma visita nova
+  forgetHeroVariant();
 });
 
 describe('useHeroVariant', () => {
@@ -75,17 +69,17 @@ describe('useHeroVariant', () => {
     flagsLoaded('control');
 
     expect(result.current).toBe('test');
-    expect(fake.listeners.size).toBe(0); // parou de ouvir
+    expect(fake.listeners.size).toBe(0);
   });
 
   it('lembra a variante ao voltar para a página, sem perguntar nem reportar de novo', () => {
     const first = renderHook(() => useHeroVariant());
     flagsLoaded('test');
-    first.unmount(); // a pessoa abriu os detalhes de um lançamento
+    first.unmount();
 
-    const second = renderHook(() => useHeroVariant()); // e voltou
+    const second = renderHook(() => useHeroVariant());
 
-    expect(second.result.current).toBe('test'); // na hora, sem "Carregando…"
+    expect(second.result.current).toBe('test');
     expect(fake.listeners.size).toBe(0);
     expect(fake.getFeatureFlag).toHaveBeenCalledTimes(1);
     expect(fake.registerProperties).toHaveBeenCalledTimes(1);
@@ -98,7 +92,7 @@ describe('useHeroVariant', () => {
     act(() => vi.advanceTimersByTime(HERO_VARIANT_TIMEOUT_MS));
 
     expect(result.current).toBe('control');
-    expect(fake.getFeatureFlag).not.toHaveBeenCalled(); // não conta como exposição
+    expect(fake.getFeatureFlag).not.toHaveBeenCalled();
     expect(fake.registerProperties).toHaveBeenCalledWith({ hero_variant_shown: 'control' });
   });
 

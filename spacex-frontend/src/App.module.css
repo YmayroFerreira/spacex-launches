@@ -1,11 +1,9 @@
-/* Molde comum a todas as páginas: largura máxima, margens e rodapé. */
 .page {
   max-width: 76rem;
   margin: 0 auto;
   padding: 2.5rem 1.25rem 3rem;
 }
 
-/* Rodapé como uma "linha de status" do painel: fio fino e texto monoespaçado. */
 .footer {
   margin-top: 4rem;
   padding-top: 1.25rem;

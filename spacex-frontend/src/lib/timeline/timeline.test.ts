@@ -29,7 +29,6 @@ describe('groupByPeriod', () => {
   });
 
   it('separa trimestre e ano do mês, mesmo com a mesma data provisória (dados reais da LL2)', () => {
-    // A LL2 guarda "dezembro", "4º trimestre" e "2026" todos como 31/12/2026, intercalados.
     const end = '2026-12-31T00:00:00Z';
     const groups = groupByPeriod(
       [
@@ -48,7 +47,6 @@ describe('groupByPeriod', () => {
       ['Dezembro de 2026', ['nrol', 'starship', 'starlink']],
       ['4º trimestre de 2026', ['sda-1', 'sda-2']],
       ['2026 (mês a definir)', ['ussf']],
-      // Em São Paulo, 06/01 00:00 UTC seria 05/01; como a precisão é de dia, fica em janeiro.
       ['Janeiro de 2027', ['griffin']],
     ]);
   });

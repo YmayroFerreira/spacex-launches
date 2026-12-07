@@ -76,7 +76,7 @@ describe('createLaunchesService', () => {
   it('responde página além do fim sem chamar a LL2', async () => {
     const { service, client } = setup();
 
-    await service.getPast({ page: 1 }); // descobre que o total é 752
+    await service.getPast({ page: 1 });
     const result = await service.getPast({ page: 999 });
 
     expect(result.data).toEqual([]);

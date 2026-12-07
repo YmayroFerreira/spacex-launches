@@ -1,10 +1,3 @@
-/*
- * Estilos globais do tema "HUD" (painel de nave): variáveis, fontes, fundo e reset mínimo.
- * O resto fica em CSS Modules por componente; a moldura dos painéis está em styles/hud.module.css.
- */
-
-/* Fontes servidas pelo próprio site (pacotes Fontsource, licença livre OFL), não pelo Google Fonts:
-   nenhuma requisição a terceiros e nada a declarar sobre privacidade. */
 @import '@fontsource-variable/orbitron';
 @import '@fontsource-variable/space-grotesk';
 
@@ -19,27 +12,20 @@
   --color-accent: #6fd0ff;
   --color-accent-soft: rgb(111 208 255 / 0.12);
   --color-accent-glow: rgb(111 208 255 / 0.45);
-  /* Laranja "chama de foguete": usado com moderação (contagem regressiva, linha do tempo). */
   --color-flame: #ff9b4a;
-  /* Cor das cantoneiras da moldura HUD (os componentes clareiam no :hover). */
   --hud-line: rgb(111 208 255 / 0.45);
 
-  /* Cantos quase retos: painel de instrumento, não "app de celular". */
   --radius: 0.375rem;
   --radius-sm: 0.2rem;
 
-  /* Orbitron só em títulos e números grandes (em texto pequeno ela cansa a leitura). */
   --font-display: 'Orbitron Variable', 'Space Grotesk Variable', system-ui, sans-serif;
   --font-body: 'Space Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Rótulos pequenos em fonte monoespaçada, como leituras de telemetria. */
   --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
 
   color-scheme: dark;
   font-family: var(--font-body);
   line-height: 1.5;
   color: var(--color-text);
-  /* Sem background aqui de propósito: assim o fundo do body cobre a tela inteira
-     e as camadas fixas (grade e estrelas) ficam por cima dele. */
 }
 
 *,
@@ -51,16 +37,11 @@
 body {
   margin: 0;
   min-height: 100vh;
-  /* Brilho azulado no topo, como a atmosfera da Terra vista do espaço. */
   background:
     radial-gradient(ellipse 90% 55% at 50% -15%, rgb(48 110 200 / 0.38), transparent 70%),
     radial-gradient(ellipse 60% 40% at 100% 110%, rgb(255 155 74 / 0.07), transparent 70%), var(--color-bg);
 }
 
-/*
- * Grade de "visor" bem fraca, que some em direção ao rodapé (mask-image).
- * As estrelas animadas ficam num <canvas> (components/Starfield/Starfield.tsx), atrás de tudo.
- */
 body::before {
   content: '';
   position: fixed;
@@ -74,7 +55,6 @@ body::before {
   mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
 }
 
-/* Sem isto, um "display: flex" de um CSS Module venceria o atributo hidden e o elemento continuaria visível. */
 [hidden] {
   /* biome-ignore lint/complexity/noImportantStyles: precisa vencer o display dos CSS Modules */
   display: none !important;
@@ -119,13 +99,11 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-/* Depois das regras acima: é o seletor mais específico (o Biome exige essa ordem). */
 button:hover:not(:disabled) {
   border-color: var(--color-accent);
   background: rgb(111 208 255 / 0.2);
 }
 
-/* Quem pede menos movimento no sistema não vê animações (ex.: os LEDs piscando). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

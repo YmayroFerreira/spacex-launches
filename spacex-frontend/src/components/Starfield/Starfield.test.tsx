@@ -9,7 +9,6 @@ describe('Starfield', () => {
   });
 
   it('sem suporte a canvas (getContext devolve null), não quebra a página', () => {
-    // O setup dos testes já faz getContext devolver null, como um navegador sem canvas.
     const { unmount } = render(<Starfield />);
     expect(() => unmount()).not.toThrow();
   });

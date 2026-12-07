@@ -6,7 +6,6 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // server.ts só abre a porta; a lógica está em app.ts, que é testado.
       exclude: ['src/server.ts'],
       reporter: ['text-summary', 'text'],
     },

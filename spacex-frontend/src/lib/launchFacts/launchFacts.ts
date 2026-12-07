@@ -1,10 +1,6 @@
 import type { Launch } from '../../api/types';
 import { formatLaunchDate } from '../format/format';
 
-/**
- * Ficha técnica de um lançamento: pares [rótulo, valor], só com o que a LL2 informou.
- * Função pura (sem React), usada pela página de detalhes e testada sozinha.
- */
 export function launchFacts(launch: Launch): Array<[string, string]> {
   const items: Array<[string, string | null | undefined]> = [
     ['Foguete', launch.rocket],
@@ -21,10 +17,6 @@ export function launchFacts(launch: Launch): Array<[string, string]> {
   return items.filter((item): item is [string, string] => Boolean(item[1]));
 }
 
-/**
- * Janela de lançamento: o intervalo em que a decolagem pode acontecer.
- * No mesmo dia, a data aparece uma vez só: "4 de dezembro de 2026, das 20:02 às 23:02".
- */
 export function formatWindow({ windowStart, windowEnd }: Launch, timeZone?: string): string | null {
   if (!windowStart || !windowEnd) return null;
 

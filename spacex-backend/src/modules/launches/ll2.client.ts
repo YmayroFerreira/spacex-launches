@@ -2,12 +2,6 @@ import type { z } from 'zod';
 import { NotFoundError, UpstreamError } from '../../lib/errors.js';
 import { type Ll2Launch, type Ll2LaunchPage, ll2LaunchPageSchema, ll2LaunchSchema } from './ll2.schemas.js';
 
-/**
- * Cliente HTTP da Launch Library 2.
- * Responsabilidade única: montar a URL, fazer a chamada e validar a resposta.
- * Não sabe nada de cache nem do formato da nossa API.
- */
-
 export interface PageQuery {
   limit: number;
   offset: number;
@@ -16,7 +10,6 @@ export interface PageQuery {
 export interface Ll2Client {
   getUpcoming(query: PageQuery): Promise<Ll2LaunchPage>;
   getPrevious(query: PageQuery): Promise<Ll2LaunchPage>;
-  /** Um lançamento pelo id. NotFoundError se não existir ou não for da SpaceX. */
   getLaunch(id: string): Promise<Ll2Launch>;
 }
 
@@ -24,7 +17,6 @@ export interface Ll2ClientOptions {
   baseUrl: string;
   spacexId: number;
   timeoutMs: number;
-  /** Injetável para os testes não dependerem da internet. */
   fetchFn?: typeof fetch;
 }
 
@@ -47,12 +39,10 @@ export function createLl2Client(options: Ll2ClientOptions): Ll2Client {
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
-      // Rede fora do ar, DNS, ou timeout (AbortSignal.timeout gera um TimeoutError).
       throw new UpstreamError('Não foi possível conectar à Launch Library 2', { cause: error });
     }
 
     if (response.status === 429) {
-      // A LL2 gratuita permite ~15 requisições/hora. 503 sinaliza ao cliente "tente mais tarde".
       throw new UpstreamError('Limite de requisições da Launch Library 2 atingido, tente novamente mais tarde', {
         statusCode: 503,
         upstreamStatus: 429,
@@ -60,7 +50,6 @@ export function createLl2Client(options: Ll2ClientOptions): Ll2Client {
     }
 
     if (response.status === 404) {
-      // Só acontece na busca por id: o lançamento não existe na LL2.
       throw new NotFoundError(NOT_FOUND_MESSAGE);
     }
 
@@ -91,9 +80,7 @@ export function createLl2Client(options: Ll2ClientOptions): Ll2Client {
         {
           lsp__id: spacexId,
           mode: 'normal',
-          ordering: 'net', // mais próximo primeiro
-          // Sem isso, a LL2 inclui lançamentos das últimas 24h e um lançamento
-          // em voo apareceria em "próximos" e "passados" ao mesmo tempo.
+          ordering: 'net',
           hide_recent_previous: 'true',
           limit,
           offset,
@@ -107,7 +94,7 @@ export function createLl2Client(options: Ll2ClientOptions): Ll2Client {
         {
           lsp__id: spacexId,
           mode: 'normal',
-          ordering: '-net', // mais recente primeiro
+          ordering: '-net',
           limit,
           offset,
         },
@@ -115,11 +102,8 @@ export function createLl2Client(options: Ll2ClientOptions): Ll2Client {
       ),
 
     async getLaunch(id) {
-      // encodeURIComponent: o id vai dentro do caminho da URL. A rota já valida que é um UUID,
-      // mas o client não deve confiar nisso para montar a URL.
       const launch = await request(`/launches/${encodeURIComponent(id)}/`, { mode: 'normal' }, ll2LaunchSchema);
 
-      // A busca por id não aceita o filtro lsp__id: conferimos aqui que o lançamento é da SpaceX.
       if (launch.launch_service_provider?.id !== spacexId) {
         throw new NotFoundError(NOT_FOUND_MESSAGE);
       }

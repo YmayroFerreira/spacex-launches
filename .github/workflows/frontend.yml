@@ -1,5 +1,3 @@
-# Integração contínua do frontend: a cada push ou pull request que mexa no frontend,
-# o GitHub instala as dependências e roda checagem de tipos, lint, testes e build.
 name: Frontend CI
 
 on:

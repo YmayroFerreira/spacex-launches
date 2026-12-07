@@ -6,13 +6,11 @@ import { track } from '../../analytics/posthog';
 import { nextLaunch } from '../../test/fixtures';
 import { LaunchDetailsLink } from './LaunchDetailsLink';
 
-// Mantém o módulo real, trocando só o track() por um espião.
 vi.mock('../../analytics/posthog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../analytics/posthog')>()),
   track: vi.fn(),
 }));
 
-/** Um roteador mínimo: o link numa página e um texto no lugar da página de detalhes. */
 function renderLink() {
   const router = createMemoryRouter([
     { path: '/', element: <LaunchDetailsLink launch={nextLaunch} section="upcoming" /> },

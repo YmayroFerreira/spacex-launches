@@ -1,31 +1,20 @@
-# Blueprint do Render: o deploy do backend descrito como código.
-# No painel do Render: New → Blueprint → escolher este repositório.
-# O frontend vai para a Vercel (configuração em spacex-frontend/vercel.json).
 services:
   - type: web
     name: spacex-launches-api
     runtime: node
     plan: free
-    # Virgínia (leste dos EUA): a região do Render mais perto do Brasil.
     region: virginia
-    # Monorepo: o serviço só enxerga a pasta do backend, e commits só no frontend não geram deploy.
     rootDir: spacex-backend
-    # --include=dev: o TypeScript (tsc) é dependência de desenvolvimento, e com NODE_ENV=production
-    # o npm pularia as devDependencies. Elas só são usadas no build, não em produção.
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
-    # O Render só troca a versão no ar quando /health responde; se falhar, a anterior continua.
     healthCheckPath: /health
-    # Só publica um commit depois que o CI do GitHub (testes, lint, tipos) passar.
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_VERSION
-        value: "22" # a mesma versão do CI
+        value: "22"
       - key: NODE_ENV
         value: production
-      # Atrás do proxy do Render: sem isto, o limite por IP veria todo mundo com o IP do proxy.
       - key: TRUST_PROXY
         value: "true"
-      # Endereço do frontend na Vercel (o painel pede o valor na criação; dá para trocar depois).
       - key: CORS_ORIGIN
         sync: false

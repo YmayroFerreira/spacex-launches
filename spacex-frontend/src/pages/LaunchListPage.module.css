@@ -40,7 +40,6 @@
   color: var(--color-muted);
 }
 
-/* "Carregando a página 3…" enquanto a nova página chega. */
 .changing {
   display: flex;
   align-items: center;

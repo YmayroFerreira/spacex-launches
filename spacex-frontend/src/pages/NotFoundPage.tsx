@@ -8,10 +8,6 @@ interface NotFoundPageProps {
   message?: string;
 }
 
-/**
- * "Não encontrado": endereço que não existe no app (rota "*") ou lançamento que a API
- * não conhece (a página de detalhes usa este mesmo componente, com outro texto).
- */
 export function NotFoundPage({
   title = 'Página não encontrada',
   message = 'Este endereço não leva a nenhuma página do site.',

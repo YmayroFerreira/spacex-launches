@@ -100,6 +100,6 @@ describe('TtlCache', () => {
     await cache.getOrLoad('a', loaderA);
 
     expect(cache.size).toBe(2);
-    expect(loaderA).toHaveBeenCalledTimes(2); // "a" foi descartada e buscada de novo
+    expect(loaderA).toHaveBeenCalledTimes(2);
   });
 });

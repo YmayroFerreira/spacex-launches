@@ -13,7 +13,6 @@
     box-shadow 200ms;
 }
 
-/* Ao passar o mouse, o card "sobe" um pouco e as cantoneiras acendem. */
 .card:hover {
   --hud-line: var(--color-accent);
   transform: translateY(-3px);
@@ -34,7 +33,6 @@
   object-fit: cover;
 }
 
-/* Sem foto: um degradê no lugar, para o card manter o mesmo formato dos outros. */
 .placeholder {
   width: 100%;
   height: 100%;
@@ -43,7 +41,6 @@
     linear-gradient(135deg, var(--color-surface-raised), var(--color-surface-solid));
 }
 
-/* Selo de status sobre a foto, com fundo escuro para ser legível em qualquer imagem. */
 .badge {
   position: absolute;
   top: 0.75rem;
@@ -89,7 +86,6 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.25rem 0.75rem;
-  /* margem automática embaixo: empurra o "Ver detalhes" para o rodapé, alinhado entre cards */
   margin: 0 0 auto;
   padding-bottom: 0.5rem;
   font-size: 0.875rem;

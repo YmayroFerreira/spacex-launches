@@ -1,4 +1,3 @@
-/* Fixo atrás de tudo (inclusive da grade do body::before), sem capturar cliques. */
 .starfield {
   position: fixed;
   inset: 0;

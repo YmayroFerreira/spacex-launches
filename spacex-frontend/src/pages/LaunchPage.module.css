@@ -25,7 +25,6 @@
   gap: 1.75rem;
 }
 
-/* Foto grande no topo (altura acompanha a largura da tela, com mínimo e máximo). */
 .media {
   position: relative;
   height: clamp(14rem, 40vw, 28rem);
@@ -42,7 +41,6 @@
   object-fit: cover;
 }
 
-/* Escurece a base da foto, para o crédito ser legível em qualquer imagem. */
 .media::after {
   content: '';
   position: absolute;
@@ -50,7 +48,6 @@
   background: linear-gradient(180deg, transparent 60%, rgb(5 7 13 / 0.7) 100%);
 }
 
-/* Sem foto: faixa mais baixa com o mesmo "planeta" em degradê do destaque. */
 .placeholder {
   height: clamp(7rem, 16vw, 11rem);
   margin: 0;
@@ -111,7 +108,6 @@
   font-size: 0.9375rem;
 }
 
-/* Descrição (mais larga) e ficha técnica lado a lado; empilhadas em telas menores. */
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -151,7 +147,6 @@
   margin: 0;
 }
 
-/* Cada linha da ficha: rótulo à esquerda, valor à direita, com um fio separando as linhas. */
 .fact {
   display: grid;
   grid-template-columns: minmax(8rem, 38%) 1fr;

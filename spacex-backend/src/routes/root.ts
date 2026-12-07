@@ -1,6 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
 
-/** Página inicial da API: lista as rotas disponíveis para quem abrir a URL no navegador. */
 export const rootRoutes: FastifyPluginAsync = async (app) => {
   app.get('/', async () => ({
     name: 'spacex-backend',

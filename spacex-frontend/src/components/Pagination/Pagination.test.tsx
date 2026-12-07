@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { Pagination } from './Pagination';
 
-/** A paginação numa rota /lista, com a página na URL como ?pagina=N. */
 function renderPagination(page: number, totalPages: number) {
   const linkTo = (target: number) => (target > 1 ? `/lista?pagina=${target}` : '/lista');
   const router = createMemoryRouter(
@@ -45,7 +44,7 @@ describe('Pagination', () => {
 
     expect(screen.queryByRole('link', { name: 'Próxima página' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Última página' })).not.toBeInTheDocument();
-    expect(screen.getByText('Última')).toBeInTheDocument(); // visível, esmaecida
+    expect(screen.getByText('Última')).toBeInTheDocument();
   });
 
   describe('mais de 5 páginas: campo para digitar a página', () => {

@@ -6,13 +6,8 @@ import { LaunchDetailsLink, type LaunchSection } from '../LaunchDetailsLink/Laun
 import { StatusBadge } from '../StatusBadge/StatusBadge';
 import styles from './LaunchTimeline.module.css';
 
-/**
- * Linha do tempo dos próximos lançamentos, agrupada por mês.
- * Cada item tem um "calendário" com o dia (ou "a definir"), os dados principais e o "Ver detalhes".
- */
 interface LaunchTimelineProps {
   launches: Launch[];
-  /** Onde a linha do tempo está (vai no evento do "Ver detalhes"). */
   section: LaunchSection;
 }
 

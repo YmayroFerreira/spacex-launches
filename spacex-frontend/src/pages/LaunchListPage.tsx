@@ -10,7 +10,6 @@ import { paths } from '../lib/paths/paths';
 import sectionStyles from '../styles/section.module.css';
 import styles from './LaunchListPage.module.css';
 
-/** O que muda entre a página de próximos e a de passados. */
 const LISTS: Record<
   LaunchListKind,
   { title: string; subtitle: string; layout: LaunchListLayout; section: LaunchSection }
@@ -29,11 +28,6 @@ const LISTS: Record<
   },
 };
 
-/**
- * Página "Ver todos" de uma lista (/proximos ou /passados), paginada pela URL:
- * /proximos?pagina=3 abre direto na página 3, então o link compartilhado mostra
- * exatamente o que a pessoa estava vendo.
- */
 export function LaunchListPage({ kind }: { kind: LaunchListKind }) {
   const { title, subtitle, layout, section } = LISTS[kind];
   const { page, linkTo } = usePageParam();
@@ -42,9 +36,6 @@ export function LaunchListPage({ kind }: { kind: LaunchListKind }) {
 
   useDocumentTitle(page > 1 ? `${title} (página ${page})` : title);
 
-  // Link com uma página que não existe mais (ex.: ?pagina=99 com 14 páginas): vai para a última.
-  // replace: o endereço inválido não fica no histórico (o "voltar" não cai nele de novo).
-  // Só com dados desta página (não os da anterior, que ficam na tela enquanto a nova carrega).
   const totalPages = data?.pagination.totalPages ?? 0;
   if (data && !query.isPlaceholderData && totalPages > 0 && page > totalPages) {
     return <Navigate to={linkTo(totalPages)} replace />;
@@ -62,7 +53,6 @@ export function LaunchListPage({ kind }: { kind: LaunchListKind }) {
           {subtitle}
           {data && ` ${data.pagination.total} no total · página ${page} de ${Math.max(totalPages, 1)}.`}
         </p>
-        {/* Trocando de página: a lista anterior fica esmaecida e este aviso aparece até a nova chegar. */}
         {query.isPlaceholderData && (
           <p role="status" className={styles.changing}>
             Carregando a página {page}…
@@ -73,7 +63,6 @@ export function LaunchListPage({ kind }: { kind: LaunchListKind }) {
       <QueryStatus isPending={query.isPending} error={query.error} onRetry={() => query.refetch()} />
 
       {data && (
-        // Enquanto a próxima página carrega, a atual fica esmaecida (placeholderData).
         <div className={sectionStyles.content} aria-busy={query.isPlaceholderData}>
           <LaunchList launches={data.data} layout={layout} section={section} />
         </div>

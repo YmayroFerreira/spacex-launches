@@ -1,7 +1,6 @@
 import type { Launch } from './launches.types.js';
 import type { Ll2Launch } from './ll2.schemas.js';
 
-/** Converte um lançamento da LL2 para o formato da nossa API. Função pura: fácil de testar. */
 export function toLaunch(source: Ll2Launch): Launch {
   return {
     id: source.id,
@@ -33,11 +32,9 @@ export function toLaunch(source: Ll2Launch): Launch {
       : null,
     imageUrl: source.image?.image_url ?? null,
     thumbnailUrl: source.image?.thumbnail_url ?? null,
-    // Autor da foto, para dar o crédito na tela. "" vira null, como no failReason.
     imageCredit: source.image?.credit || null,
     probability: source.probability ?? null,
     webcastLive: source.webcast_live ?? false,
-    // A LL2 usa "" quando não há motivo de falha; normalizamos para null.
     failReason: source.failreason || null,
   };
 }

@@ -11,7 +11,6 @@
   gap: 1.75rem;
 }
 
-/* Título do grupo ("DEZEMBRO DE 2026") seguido de um fio que se apaga para a direita. */
 .month {
   display: flex;
   align-items: center;
@@ -32,7 +31,6 @@
   background: linear-gradient(90deg, rgb(111 208 255 / 0.35), transparent);
 }
 
-/* A "linha" da linha do tempo: uma borda à esquerda da lista, com um ponto em cada item. */
 .items {
   display: flex;
   flex-direction: column;
@@ -118,7 +116,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  min-width: 0; /* deixa nomes longos quebrarem em vez de estourar a grade */
+  min-width: 0;
 }
 
 .header {

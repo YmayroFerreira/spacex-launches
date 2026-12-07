@@ -8,18 +8,10 @@ import { createQueryClient } from './lib/queryClient/queryClient';
 import { routes } from './router';
 import { jsonResponse, latestLaunch, nextLaunch, page } from './test/fixtures';
 
-/**
- * Teste de ponta a ponta do frontend: renderiza o app inteiro, com as rotas de verdade,
- * num roteador em memória (createMemoryRouter: o "endereço" não é o do navegador) e um
- * fetch falso que responde como o spacex-backend. Nenhuma chamada de rede de verdade.
- */
-
 function renderApp(backendRoutes: (url: URL) => Response, initialPath = '/') {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => backendRoutes(new URL(String(input))));
   vi.stubGlobal('fetch', fetchMock);
 
-  // A MESMA configuração da aplicação (ex.: staleTime), mudando só o retry:
-  // sem novas tentativas, um erro aparece na hora.
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } });
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] });
@@ -38,8 +30,6 @@ function backend(url: URL): Response {
     case '/launches/latest':
       return jsonResponse({ data: latestLaunch });
     case '/launches/upcoming': {
-      // 3 páginas (25 no total). Páginas existentes têm 7 itens, "Upcoming p<página> #<n>";
-      // além da última, a lista vem vazia, como no backend de verdade.
       const pageNumber = Number(url.searchParams.get('page'));
       const items =
         pageNumber <= 3
@@ -70,12 +60,10 @@ function backend(url: URL): Response {
   }
 }
 
-/** Quantas chamadas o fetch falso recebeu para um caminho. */
 const callsTo = (fetchMock: ReturnType<typeof vi.fn>, pathname: string) =>
   fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === pathname).length;
 
 beforeEach(() => {
-  // A variante do A/B vale para a "visita"; cada teste é uma visita nova.
   forgetHeroVariant();
 });
 
@@ -89,7 +77,6 @@ describe('página inicial', () => {
     expect(await within(next).findByText('Falcon 9 Block 5 | NROL-132')).toBeInTheDocument();
     expect(await within(latest).findByText('Falcon 9 Block 5 | CHORUS')).toBeInTheDocument();
     expect(await screen.findByText('Upcoming p1 #1')).toBeInTheDocument();
-    // números do topo: vêm do pagination.total das listas, sem chamada extra
     expect(screen.getByText('Próximos lançamentos', { selector: 'dt' }).nextElementSibling).toHaveTextContent('25');
     expect(
       await within(screen.getByRole('region', { name: 'Lançamentos passados' })).findByText(
@@ -104,7 +91,6 @@ describe('página inicial', () => {
 
     await within(upcoming).findByText('Upcoming p1 #1');
 
-    // A API devolve 7 (a página de 10 do backend); a prévia corta nos 5 primeiros.
     expect(within(upcoming).getAllByRole('article')).toHaveLength(5);
     expect(within(upcoming).queryByText('Upcoming p1 #6')).not.toBeInTheDocument();
     const seeAll = within(upcoming).getByRole('link', { name: 'Ver todos os próximos lançamentos' });
@@ -125,7 +111,7 @@ describe('página inicial', () => {
       await within(hero).findByText('Falcon 9 Block 5 | NROL-132');
       expect(hero).toHaveAttribute('data-variant', 'control');
       expect(within(hero).queryByRole('img')).not.toBeInTheDocument();
-      expect(within(hero).getByText('Foguete')).toBeInTheDocument(); // a ficha técnica
+      expect(within(hero).getByText('Foguete')).toBeInTheDocument();
       expect(
         within(hero).getByRole('link', { name: 'Ver detalhes de Falcon 9 Block 5 | NROL-132' }),
       ).toBeInTheDocument();
@@ -142,7 +128,7 @@ describe('página inicial', () => {
       ).toHaveAttribute('src', 'https://example.com/foguete.jpg');
       expect(hero).toHaveAttribute('data-variant', 'test');
       expect(within(hero).getByText('Foto: SpaceX')).toBeInTheDocument();
-      expect(within(hero).queryByText('Foguete')).not.toBeInTheDocument(); // sem a ficha do controle
+      expect(within(hero).queryByText('Foguete')).not.toBeInTheDocument();
       const cta = within(hero).getByRole('link', { name: 'Acompanhar lançamento de Falcon 9 Block 5 | NROL-132' });
       expect(cta).toHaveAttribute('href', '/lancamento/next-1');
       expect(within(hero).getByRole('timer')).toBeInTheDocument();
@@ -180,8 +166,8 @@ describe('páginas "Ver todos"', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Próximos lançamentos' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/proximos');
-    expect(screen.getAllByRole('article')).toHaveLength(7); // a página inteira, não só 5
-    expect(callsTo(fetchMock, '/launches/upcoming')).toBe(1); // a mesma busca da página inicial
+    expect(screen.getAllByRole('article')).toHaveLength(7);
+    expect(callsTo(fetchMock, '/launches/upcoming')).toBe(1);
   });
 
   it('link compartilhado: abre direto na página que está na URL', async () => {
@@ -197,7 +183,6 @@ describe('páginas "Ver todos"', () => {
     const { router } = renderApp(backend, '/proximos');
     const pagination = await screen.findByRole('navigation', { name: 'Paginação de próximos lançamentos' });
 
-    // Na 1ª página, "Primeira" e "Anterior" aparecem esmaecidas, mas não são links.
     expect(within(pagination).queryByRole('link', { name: 'Primeira página' })).not.toBeInTheDocument();
     expect(within(pagination).queryByRole('link', { name: 'Página anterior' })).not.toBeInTheDocument();
 
@@ -211,7 +196,7 @@ describe('páginas "Ver todos"', () => {
 
     await user.click(within(pagination).getByRole('link', { name: 'Primeira página' }));
     expect(await screen.findByText('Upcoming p1 #1')).toBeInTheDocument();
-    expect(router.state.location.search).toBe(''); // página 1 não aparece na URL
+    expect(router.state.location.search).toBe('');
   });
 
   it('página que não existe mais (?pagina=99) vai para a última', async () => {
@@ -232,8 +217,7 @@ describe('página de detalhes', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Falcon 9 Block 5 | NROL-132' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/lancamento/next-1');
-    expect(screen.getByText('Government/Top Secret')).toBeInTheDocument(); // ficha: tipo de missão
-    // O lançamento veio do cache da página inicial: nenhuma chamada a /launches/next-1.
+    expect(screen.getByText('Government/Top Secret')).toBeInTheDocument();
     expect(callsTo(fetchMock, '/launches/next-1')).toBe(0);
 
     await user.click(screen.getByRole('link', { name: 'Voltar para os lançamentos' }));
@@ -246,9 +230,8 @@ describe('página de detalhes', () => {
     const { fetchMock } = renderApp(backend, '/lancamento/latest-1');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Falcon 9 Block 5 | CHORUS' })).toBeInTheDocument();
-    expect(screen.getByText('Satélite.')).toBeInTheDocument(); // descrição da missão
+    expect(screen.getByText('Satélite.')).toBeInTheDocument();
     expect(callsTo(fetchMock, '/launches/latest-1')).toBe(1);
-    // Sem página anterior no app, o "voltar" é um link comum para a página inicial.
     expect(screen.getByRole('link', { name: 'Voltar para os lançamentos' })).toHaveAttribute('href', '/');
   });
 

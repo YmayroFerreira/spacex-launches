@@ -1,4 +1,3 @@
-/* Páginas de mensagem ("não encontrada", "algo deu errado"): texto centralizado. */
 .page {
   display: flex;
   flex-direction: column;

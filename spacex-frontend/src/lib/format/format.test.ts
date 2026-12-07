@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatDayBadge, formatLaunchDate } from './format';
 
-// Fuso fixo para o teste dar o mesmo resultado em qualquer máquina.
 const UTC = 'UTC';
 
 describe('formatLaunchDate', () => {
@@ -27,7 +26,6 @@ describe('formatLaunchDate', () => {
   });
 
   it('datas aproximadas não "voltam um dia" no fuso do Brasil', () => {
-    // A LL2 guarda "6 de janeiro" como 06/01 00:00 UTC, que em São Paulo seria 05/01 21:00.
     const saoPaulo = 'America/Sao_Paulo';
     expect(formatLaunchDate('2027-01-06T00:00:00Z', 'Day', saoPaulo)).toBe('6 de janeiro de 2027');
     expect(formatLaunchDate('2027-01-01T00:00:00Z', 'Month', saoPaulo)).toBe('janeiro de 2027');

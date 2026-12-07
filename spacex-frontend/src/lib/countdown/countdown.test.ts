@@ -20,7 +20,6 @@ describe('getCountdown', () => {
   });
 
   it('não pula um segundo por causa dos milissegundos', () => {
-    // faltam 9,999 s: mostra 9, e não 10
     expect(getCountdown(LAUNCH, at('2026-12-04T19:59:50.001Z')).seconds).toBe(9);
   });
 });

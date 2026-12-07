@@ -4,21 +4,6 @@ import { toLaunch } from './launches.mapper.js';
 import type { Launch, PaginatedLaunches } from './launches.types.js';
 import type { Ll2Client } from './ll2.client.js';
 
-/**
- * Regras de negócio dos lançamentos: cache, paginação, próximo, último e busca por id.
- * Recebe o client por parâmetro (injeção de dependência), então os testes
- * podem passar um client falso e nunca chamar a LL2 de verdade.
- */
-
-/**
- * Tamanho de página FIXO, definido pelo servidor (o cliente só escolhe a página).
- *
- * Por quê: a chave do cache passa a depender só do tipo e da página. Se o cliente
- * escolhesse o tamanho, cada combinação de page+limit seria uma chave nova e uma
- * requisição nova à LL2 (que só permite 15 por hora). Com o tamanho fixo:
- * - /next e /latest reaproveitam a página 1 das listas;
- * - variar o tamanho de propósito não gasta a cota da LL2.
- */
 export const PAGE_SIZE = 10;
 
 export interface PageRequest {
@@ -47,7 +32,6 @@ export interface LaunchesServiceOptions {
 
 type Kind = 'upcoming' | 'previous';
 
-/** O que guardamos no cache: a página já convertida e o total de itens na LL2. */
 interface CachedPage {
   launches: Launch[];
   total: number;
@@ -64,9 +48,6 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
       logger?.warn({ key, err: error }, 'LL2 indisponível; servindo dado vencido do cache'),
   });
 
-  // Lançamentos por id, para a página de detalhe. É "pré-aquecido" pelas listas: toda página
-  // buscada na LL2 já guarda aqui cada um dos seus lançamentos. Assim, abrir o detalhe de um
-  // lançamento que apareceu na tela NÃO gasta requisição da LL2.
   const launchCache = new TtlCache<Launch>({
     ttlMs: options.cacheTtlMs,
     maxEntries: 1000,
@@ -75,13 +56,9 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
       logger?.warn({ key, err: error }, 'LL2 indisponível; servindo lançamento vencido do cache'),
   });
 
-  // Ids que a LL2 disse não existir (ou não serem da SpaceX), com o horário em que a resposta vence.
-  // Evita gastar a cota da LL2 repetindo a mesma busca inútil.
   const missingIds = new Map<string, number>();
   const now = options.now ?? Date.now;
 
-  // Último total conhecido de cada lista. Permite responder "página além do fim"
-  // sem gastar uma requisição da LL2.
   const knownTotals = new Map<Kind, number>();
 
   async function getPage(kind: Kind, { page }: PageRequest): Promise<PaginatedLaunches> {
@@ -106,10 +83,6 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
     return paginate(launches, total, page);
   }
 
-  /**
-   * Próximo e último são o 1º item da página 1 das listas. Como o tamanho da página
-   * é fixo, essa página é a mesma que o frontend pede: uma única busca na LL2 serve aos dois.
-   */
   async function getFirst(kind: Kind, notFoundMessage: string): Promise<Launch> {
     const { data } = await getPage(kind, { page: 1 });
     const first = data[0];
@@ -119,12 +92,6 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
     return first;
   }
 
-  /**
-   * Um lançamento pelo id. Ordem de tentativa:
-   * 1. cache por id (inclui tudo que veio nas listas): sem custo;
-   * 2. id que já sabemos não existir: 404 sem custo;
-   * 3. LL2 (1 requisição), com o resultado guardado no cache.
-   */
   async function getById(id: string): Promise<Launch> {
     const missingUntil = missingIds.get(id);
     if (missingUntil !== undefined && missingUntil > now()) {
@@ -139,7 +106,6 @@ export function createLaunchesService(options: LaunchesServiceOptions): Launches
     } catch (error) {
       if (error instanceof NotFoundError) {
         missingIds.set(id, now() + options.cacheTtlMs);
-        // Limite simples de tamanho: descarta o mais antigo (o Map mantém a ordem de inserção).
         if (missingIds.size > 1000) {
           const oldest = missingIds.keys().next().value;
           if (oldest !== undefined) missingIds.delete(oldest);

@@ -6,7 +6,6 @@ import type { LaunchSection } from '../LaunchDetailsLink/LaunchDetailsLink';
 import { LaunchList, type LaunchListLayout } from '../LaunchList/LaunchList';
 import { QueryStatus } from '../QueryStatus/QueryStatus';
 
-/** Quantos lançamentos a prévia mostra na página inicial. */
 export const PREVIEW_SIZE = 5;
 
 interface LaunchPreviewSectionProps {
@@ -14,20 +13,10 @@ interface LaunchPreviewSectionProps {
   subtitle?: string;
   section: LaunchSection;
   layout: LaunchListLayout;
-  /** A 1ª página da lista (10 itens, tamanho fixo do backend); a prévia mostra só os 5 primeiros. */
   query: UseQueryResult<PaginatedLaunches>;
-  /** Endereço da página com a lista completa. */
   seeAllTo: string;
 }
 
-/**
- * Seção da página inicial com os primeiros lançamentos de uma lista e o link "Ver todos".
- *
- * Por que cortar no navegador (slice) em vez de pedir 5 à API? O tamanho da página é fixo
- * no backend (10), para proteger a cota da LL2. A 1ª página já é buscada de qualquer jeito
- * (o /launches/next sai dela), então a prévia não custa nenhuma chamada a mais, e a página
- * "Ver todos" abre a 1ª página na hora, do cache.
- */
 export function LaunchPreviewSection({ title, subtitle, section, layout, query, seeAllTo }: LaunchPreviewSectionProps) {
   const total = query.data?.pagination.total;
 

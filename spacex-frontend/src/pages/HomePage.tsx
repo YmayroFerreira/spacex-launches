@@ -8,17 +8,11 @@ import { useLatestLaunch, useLaunchList, useNextLaunch } from '../hooks/useLaunc
 import { paths } from '../lib/paths/paths';
 import styles from './HomePage.module.css';
 
-/**
- * Página inicial (/): as 4 informações pedidas no desafio.
- * As duas listas aparecem como prévia (os 5 primeiros); a lista completa, paginada,
- * fica nas páginas "Ver todos" (/proximos e /passados).
- */
 export function HomePage() {
   useDocumentTitle();
 
   const nextLaunch = useNextLaunch();
   const latestLaunch = useLatestLaunch();
-  // Sempre a 1ª página: é a mesma entrada de cache do /launches/next e das páginas "Ver todos".
   const upcoming = useLaunchList('upcoming', 1);
   const past = useLaunchList('past', 1);
   const heroVariant = useHeroVariant();

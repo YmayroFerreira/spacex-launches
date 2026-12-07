@@ -7,18 +7,14 @@ import styles from './LaunchCard.module.css';
 
 interface LaunchCardProps {
   launch: Launch;
-  /** Seção da página onde o card está (vai no evento de "Ver detalhes"). */
   section: LaunchSection;
 }
 
-/** Card com foto e dados principais de um lançamento. Só exibe: não busca dados. */
 export function LaunchCard({ launch, section }: LaunchCardProps) {
   return (
     <article className={`${hud.frame} ${styles.card}`}>
       <figure className={styles.media}>
         {launch.thumbnailUrl ? (
-          // alt vazio: a imagem é decorativa, o nome do lançamento já está no texto.
-          // loading="lazy": só baixa quando o card chega perto da tela.
           <img src={launch.thumbnailUrl} alt="" loading="lazy" />
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />

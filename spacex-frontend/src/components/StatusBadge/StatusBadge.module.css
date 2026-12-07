@@ -1,9 +1,3 @@
-/*
- * Selo de status no estilo HUD: ponto aceso + rótulo monoespaçado.
- * As cores seguem o padrão de status do Astro UXDS, o design system de controle de missão
- * da Rocket Communications (usado pela Força Espacial dos EUA):
- * normal (verde), standby (ciano), cautela (amarelo), sério (laranja), crítico (vermelho), desligado (cinza).
- */
 .badge {
   flex-shrink: 0;
   display: inline-flex;
@@ -21,7 +15,6 @@
   white-space: nowrap;
 }
 
-/* O "LED": brilha na cor do status. */
 .dot {
   width: 0.45rem;
   height: 0.45rem;
@@ -30,32 +23,26 @@
   box-shadow: 0 0 6px currentColor;
 }
 
-/* Confirmado: pronto para lançar (standby do Astro). */
 .go {
   color: #2dccff;
 }
 
-/* Sucesso / carga implantada: normal. */
 .success {
   color: #56f000;
 }
 
-/* Falha: crítico. */
 .failure {
   color: #ff3838;
 }
 
-/* Em espera: cautela. */
 .warning {
   color: #fce83a;
 }
 
-/* Falha parcial: sério (entre cautela e crítico). */
 .serious {
   color: #ffb302;
 }
 
-/* Em voo: normal, com o LED piscando. */
 .progress {
   color: #56f000;
 }
@@ -64,7 +51,6 @@
   animation: blink 1.2s ease-in-out infinite;
 }
 
-/* A definir / a confirmar: desligado. */
 .neutral {
   color: #a4abb6;
 }

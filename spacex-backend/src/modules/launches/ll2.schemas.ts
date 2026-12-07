@@ -1,18 +1,9 @@
 import { z } from 'zod';
 
-/**
- * Formato da resposta da Launch Library 2 (v2.3.0, mode=normal).
- *
- * Só descrevemos os campos que usamos. Campos extras são descartados pelo Zod,
- * e quase tudo é `nullish` (null ou ausente) para tolerar dados incompletos da LL2
- * sem derrubar a página inteira.
- */
-
 export const ll2LaunchSchema = z.object({
   id: z.string(),
   name: z.string(),
   net: z.string(),
-  // Quem opera o lançamento. Usado na rota de detalhe para confirmar que é da SpaceX.
   launch_service_provider: z.object({ id: z.number() }).nullish(),
   net_precision: z.object({ name: z.string() }).nullish(),
   window_start: z.string().nullish(),

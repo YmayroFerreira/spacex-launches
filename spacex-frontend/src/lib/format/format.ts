@@ -1,12 +1,5 @@
 import { displayTimeZone, parsePrecision } from '../precision/precision';
 
-/**
- * Formatação de datas dos lançamentos em português.
- *
- * A LL2 informa a PRECISÃO da data (datePrecision). Um lançamento previsto só para
- * "dezembro de 2027" não deve aparecer como "1 de dezembro de 2027 às 00:00",
- * o que daria uma falsa impressão de exatidão. A leitura da precisão fica em precision.ts.
- */
 export function formatLaunchDate(iso: string, precisionName: string | null, timeZone?: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return 'Data indefinida';
@@ -34,10 +27,6 @@ export function formatLaunchDate(iso: string, precisionName: string | null, time
   }
 }
 
-/**
- * Dia e mês curtos para o "calendário" da linha do tempo: { day: '04', month: 'dez' }.
- * Devolve null quando a LL2 não sabe o dia (precisão de semana, mês, ano...).
- */
 export function formatDayBadge(
   iso: string,
   precisionName: string | null,
