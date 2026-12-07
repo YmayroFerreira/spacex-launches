@@ -72,6 +72,14 @@ Variáveis `VITE_*` são embutidas no código no momento do build e ficam **púb
 | **Métrica**      | evento `launch_details_clicked` (clique que abre os detalhes, nas duas versões), com `launch_id`, `launch_name` e `section`    |
 | **Exposição**    | `$feature_flag_called` / `$experiment_exposure`, enviado pelo SDK quando a variante é lida                                     |
 
+| A (controle)                                                                                           | B (teste)                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| ![Versão A do destaque: texto à esquerda, ficha técnica e link "Ver detalhes"](../docs/ab-control.png) | ![Versão B do destaque: foto do foguete ao fundo, contagem gigante e botão laranja "Acompanhar lançamento"](../docs/ab-test.png) |
+
+**Por que um redesenho, e não só "imagem × sem imagem":** a primeira versão mudava só a foto, e a diferença quase não se via. O custo de mudar várias coisas juntas: se B ganhar, sabemos que o conjunto funciona, mas não qual peça fez a diferença. O próximo passo seria isolar uma mudança por teste.
+
+**As duas versões medem o mesmo clique:** o link e o botão são o mesmo componente (`LaunchDetailsLink`), com o mesmo evento e o mesmo destino; só mudam o texto e a aparência.
+
 Cuidados de implementação (`src/analytics/heroVariant.ts`):
 
 - **Sem flicker:** enquanto a variante não chega, o destaque mostra "Carregando…", nunca uma das versões.
@@ -82,6 +90,16 @@ Cuidados de implementação (`src/analytics/heroVariant.ts`):
 - **Sem chave:** controle imediato; o site funciona normalmente.
 
 Para ativar: criar no PostHog um experimento com a flag `hero-layout` e a métrica `launch_details_clicked`, e preencher `VITE_POSTHOG_KEY`.
+
+---
+
+## Hotjar, agora Contentsquare
+
+O Hotjar foi incorporado à Contentsquare e não aceita mais contas novas; o produto (gravações de sessão e mapas de calor) é o mesmo. A integração (`src/analytics/contentsquare.ts`):
+
+- carrega a tag só quando `VITE_CONTENTSQUARE_TAG_ID` está configurado;
+- envia a variante do A/B como a variável `hero_variant`, para filtrar gravações e mapas de calor por versão. O PostHog mostra **quantos** clicaram; a Contentsquare ajuda a ver **como** cada grupo usa a página;
+- não avisa as trocas de página: a própria tag já as registra. Uma primeira versão avisava, e a análise das requisições do site no ar mostrou que cada página era contada duas vezes.
 
 ---
 
@@ -157,5 +175,6 @@ Seções nomeadas, `role="status"`/`"alert"`/`"timer"`, links "Ver detalhes" com
 
 - O pacote final tem ~755 kB (~249 kB comprimido), dos quais ~415 kB são do `posthog-js`. Otimização possível: carregar o PostHog de forma assíncrona (`import()` dinâmico), depois da primeira renderização.
 - A variante é decidida no navegador: na primeira visita, o destaque pode ficar até ~2 s em "Carregando…". Decidir no servidor/edge (`bootstrap` do PostHog) eliminaria a espera.
+- A versão B muda várias coisas ao mesmo tempo (ver "Teste A/B"); os próximos testes isolariam uma mudança por vez.
 - Na troca de página, o foco não é movido para o título da página nova (leitores de tela não anunciam a troca sozinhos).
 - As fotos vêm da LL2 e muitas vezes são genéricas (a mesma foto para lançamentos do mesmo foguete e plataforma); por isso mostramos o crédito e não as chamamos de "foto da missão".

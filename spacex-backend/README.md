@@ -198,6 +198,14 @@ O CI (`.github/workflows/backend.yml`) roda tipos, lint, testes e build a cada p
 | Testes        | Vitest + cobertura V8                           |
 | Lint/format   | Biome                                           |
 
+**Por que essas escolhas:**
+
+- **Fastify** (e não Express ou NestJS): já traz log, tratamento de erros, suporte a TypeScript e teste sem abrir porta (`app.inject`). Express precisaria de peças extras, e NestJS é pesado para 5 rotas.
+- **Zod nas bordas:** o TypeScript não existe quando o código roda. O Zod confere o que vem de fora: variáveis de ambiente (o servidor nem liga se houver erro), parâmetros da URL e a resposta da LL2.
+- **Erros com significado e um tratador único:** o código lança `NotFoundError` ou `UpstreamError`, e só o `app.ts` decide o status. Erros inesperados viram 500 sem expor detalhes internos.
+- **CORS restrito e limite por IP:** só o endereço do site pode chamar a API, e só com `GET`. O limite por IP protege a nossa API; quem protege a cota da LL2 é o cache.
+- **`fetch` nativo, sem bibliotecas de cache ou HTTP:** o Node 22 já traz o necessário. Uma dependência a menos para manter.
+
 ---
 
 ## Limitações e próximos passos
