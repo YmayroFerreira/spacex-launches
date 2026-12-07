@@ -1,6 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './App.module.css';
-import { usePageChangeTracking } from './analytics/usePageChangeTracking';
 import { SlowFetchNotice } from './components/SlowFetchNotice/SlowFetchNotice';
 import { Starfield } from './components/Starfield/Starfield';
 
@@ -10,13 +9,11 @@ import { Starfield } from './components/Starfield/Starfield';
  * e o rodapé ficam iguais em todas.
  */
 export function App() {
-  usePageChangeTracking();
-
   return (
     <div className={styles.page}>
       {/* Fica aqui, e não em cada página: trocar de página não reinicia a animação. */}
       <Starfield />
-      {/* Barra no topo enquanto há busca à API; aviso se a espera passar de 6 s. */}
+      {/* Aviso se a espera pela API passar de 6 s (servidor "acordando"). */}
       <SlowFetchNotice />
       {/* Ao abrir uma página nova, rola para o topo; ao VOLTAR, devolve a rolagem de antes. */}
       <ScrollRestoration />

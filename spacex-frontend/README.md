@@ -105,8 +105,7 @@ src/
 ├── analytics/
 │   ├── posthog.ts            PostHog: inicialização, nomes de flags/eventos, track()
 │   ├── heroVariant.ts        teste A/B: decide e congela a variante do destaque
-│   ├── contentsquare.ts      Contentsquare (o antigo Hotjar)
-│   └── usePageChangeTracking.ts  avisa a Contentsquare das trocas de página
+│   └── contentsquare.ts      Contentsquare (o antigo Hotjar)
 ├── lib/                      uma pasta por módulo (nome/nome.ts + nome.test.ts); funções puras: datas, contagem regressiva, agrupamento por mês, status, ficha técnica, endereços
 ├── components/               uma pasta por componente (Nome/Nome.tsx + .module.css + .test.tsx): NextLaunchHero, LaunchList, Pagination, ...
 ├── styles/                   estilos usados por vários componentes (moldura HUD, seções)

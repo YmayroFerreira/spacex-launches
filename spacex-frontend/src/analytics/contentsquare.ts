@@ -11,6 +11,10 @@ import { env } from '../config/env';
  * as pessoas usam a página. Não usamos biblioteca: a tag é um script que a própria
  * Contentsquare hospeda, e os comandos vão para a fila window._uxa.
  * Docs: https://docs.contentsquare.com/en/web/
+ *
+ * Trocas de página (SPA): não avisamos nada. A tag já registra sozinha cada mudança de
+ * endereço (pushState/popstate), pela regra "ArtificialPageview" que vem ligada no projeto.
+ * Um aviso manual (trackPageview) contaria cada troca duas vezes.
  */
 
 declare global {
@@ -52,13 +56,4 @@ export function initContentsquare(): boolean {
 export function contentsquareVariable(key: string, value: string): void {
   if (!enabled) return;
   commands().push(['trackDynamicVariable', { key, value }]);
-}
-
-/**
- * Registra uma troca de página. Numa SPA a troca não recarrega o site, e a tag só conta
- * sozinha a primeira página; sem este aviso, a página inicial e a de detalhes virariam uma só.
- */
-export function contentsquarePageview(path: string): void {
-  if (!enabled) return;
-  commands().push(['trackPageview', path]);
 }

@@ -24,7 +24,6 @@ describe('Contentsquare', () => {
     const cs = await loadModule();
 
     expect(cs.initContentsquare()).toBe(false);
-    cs.contentsquarePageview('/proximos');
     cs.contentsquareVariable('hero_variant', 'test');
 
     expect(document.head.querySelector('script')).toBeNull();
@@ -41,10 +40,6 @@ describe('Contentsquare', () => {
     expect(script?.async).toBe(true);
 
     cs.contentsquareVariable('hero_variant', 'test');
-    cs.contentsquarePageview('/lancamento/abc');
-    expect(window._uxa).toEqual([
-      ['trackDynamicVariable', { key: 'hero_variant', value: 'test' }],
-      ['trackPageview', '/lancamento/abc'],
-    ]);
+    expect(window._uxa).toEqual([['trackDynamicVariable', { key: 'hero_variant', value: 'test' }]]);
   });
 });
