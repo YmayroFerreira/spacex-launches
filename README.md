@@ -89,3 +89,8 @@ Sem as chaves no `.env`, o PostHog e a Contentsquare ficam desligados e o site f
 - **Backend no Render**, configurado no [`render.yaml`](render.yaml). Ele só publica depois que o CI passa.
 - **Frontend na Vercel**, configurado no [`vercel.json`](spacex-frontend/vercel.json).
 - **CI no GitHub Actions:** tipos, lint (Biome), testes e build do projeto que mudou, a cada push.
+
+## Relatório HeatMap do Hotjar
+
+<img width="1920" height="2430" alt="Page On The Fly - December 9, 2026 - Ymayrô Ferreira-clickRate-2026-12-09" src="https://github.com/user-attachments/assets/5d7af80f-424b-43bb-869d-cad72e09a898" />
+
